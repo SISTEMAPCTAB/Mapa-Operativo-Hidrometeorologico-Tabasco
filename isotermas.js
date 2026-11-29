@@ -42,7 +42,7 @@ function leyenda(n){
  if(!el)return;el.style.display=modo!=='off'&&capa?'':'none';if(!capa)return;
  const hh=hora?new Date(hora).toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'}):'';
  const cl=modo==='calor'?CALOR:TEMP;
- el.innerHTML='<b>Isotermas · '+(modo==='calor'?'sensación térmica':'temperatura actual')+' (°C)'+(hh?' · '+hh:'')+'</b><div class="iso-escala">'+
+ el.innerHTML='<button type="button" class="ley-min" aria-label="Minimizar" title="Minimizar">–</button><b>Isotermas · '+(modo==='calor'?'sensación térmica':'temperatura actual')+' (°C)'+(hh?' · '+hh:'')+'</b><div class="iso-escala">'+
   cl.map(([u,c],k)=>'<span><i style="background:'+c+'"></i>'+(modo==='calor'?NOM_CALOR[k]+' ≥'+u:(u<=-50?'<'+cl[k+1][0]:'≥'+u))+'</span>').join('')+
   '</div>'+(n===0&&modo==='calor'?'<div class="iso-nada">Ninguna zona en nivel de precaución por calor.</div>':'')+'<details class="iso-det"><summary>'+EST.length+' estaciones · cómo se calcula</summary><small>WeatherLink vigentes (< 2 h), corregida por altitud (6.5 °C/km, CEM INEGI); sin color a más de 60 km de una estación'+(modo==='calor'?'; índice de calor NOAA':'')+'.</small></details>';
 }

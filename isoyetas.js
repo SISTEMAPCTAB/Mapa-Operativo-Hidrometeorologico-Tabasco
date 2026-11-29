@@ -69,7 +69,7 @@ function leyenda(n,pint,mx){
  if(!el){const c=L.control({position:'bottomleft'});c.onAdd=()=>{const d=L.DomUtil.create('div','iso-leyenda');d.id='leyendaIsoyetas';L.DomEvent.disableClickPropagation(d);return d};c.addTo(map);el=document.getElementById('leyendaIsoyetas')}
  el.style.display=activo&&capa?'':'none';if(!capa)return;
  const hh=d08hora?new Date(d08hora).toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'}):'';
- el.innerHTML='<b>Isoyetas · '+(modo==='d08'?'lluvia desde las 8:00'+(hh?' (corte '+hh+')':''):'lluvia 24 h')+' (mm)</b><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+ETIQ[i]+'</span>').join('')+
+ el.innerHTML='<button type="button" class="ley-min" aria-label="Minimizar" title="Minimizar">–</button><b>Isoyetas · '+(modo==='d08'?'lluvia desde las 8:00'+(hh?' (corte '+hh+')':''):'lluvia 24 h')+' (mm)</b><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+ETIQ[i]+'</span>').join('')+
   (pint===0?'<div class="iso-nada">Sin lluvia de 5 mm o más '+(modo==='d08'?'desde las 8:00':'en las últimas 24 h')+' (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><details class="iso-det"><summary>'+(n||'')+' estaciones · cómo se calcula</summary><small>Método del Modelo Rubio/Segovia/AMH: inverso de la distancia con fondo suave lejos de las estaciones. Desde 50 mm usa la escala de lluvia del SMN (la misma de las gotas). Aproximación: entre estaciones la lluvia real puede ser distinta.</small></details>';
 }
 /* Mapas base: Calles (OSM), Satelital (Esri), Relieve (OpenTopoMap), Híbrido (Esri + etiquetas) */

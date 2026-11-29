@@ -245,3 +245,10 @@ main{max-width:1500px;margin:auto;padding:14px}.summary{display:grid;grid-templa
 @media (max-width:700px){.summary{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important}.summary .card{padding:8px!important;min-height:0!important}
 .summary .card span{font-size:.72rem}.summary .card b{font-size:.92rem;line-height:1.15}.summary .card small{font-size:.66rem;line-height:1.2}
 .controls{gap:6px 12px!important}.controls label{font-size:.9rem}}
+/* Leyenda minimizable y Simbología en columnas (29-nov-2026) */
+.iso-leyenda{position:relative;padding-right:30px}
+.ley-min{position:absolute;top:5px;right:6px;width:22px;height:22px;padding:0;border-radius:6px;border:1px solid #c9d3e0;background:#fff;color:#173a66;font-size:15px;line-height:18px;cursor:pointer}
+.iso-leyenda.min > :not(b):not(.ley-min){display:none}.iso-leyenda.min{padding:6px 34px 6px 10px}
+.simb-cols{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:6px 48px;align-items:start}
+.simb-notas{align-self:center;color:#5e646a}
+@media (max-width:900px){.simb-cols{grid-template-columns:1fr}}

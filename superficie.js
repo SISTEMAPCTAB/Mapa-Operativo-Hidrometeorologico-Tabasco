@@ -18,3 +18,17 @@ function armar(){
  return true}
 const t=setInterval(()=>{if(armar())clearInterval(t)},500);
 })();
+/* 29-nov-2026: leyenda de la superficie minimizable (se recuerda) y Simbología en columnas en pantallas anchas. */
+(()=>{'use strict';
+let min=false;try{min=localStorage.getItem('mapaLeyMin')==='1'}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest('.ley-min');if(!b)return;e.preventDefault();e.stopPropagation();min=!min;
+ try{localStorage.setItem('mapaLeyMin',min?'1':'0')}catch(_){}aplicar()},true);
+function aplicar(){document.querySelectorAll('.iso-leyenda').forEach(el=>{el.classList.toggle('min',min);const b=el.querySelector('.ley-min');if(b){b.textContent=min?'+':'–';b.title=min?'Mostrar leyenda':'Minimizar'}})}
+function simbologia(){const a=document.querySelector('.map-overlay-legend');if(!a||a.dataset.cols)return;a.dataset.cols='1';
+ const subs=[...a.querySelectorAll(':scope > .map-overlay-sub')],grids=[...a.querySelectorAll(':scope > .legend-grid')];if(subs.length<2||grids.length<2)return;
+ const cols=document.createElement('div');cols.className='simb-cols';
+ for(let i=0;i<2;i++){const c=document.createElement('div');c.className='simb-col';c.append(subs[i],grids[i]);cols.appendChild(c)}
+ const extra=document.createElement('div');extra.className='simb-col simb-notas';a.querySelectorAll(':scope > .map-overlay-note, :scope > .map-overlay-row').forEach(n=>extra.appendChild(n));cols.appendChild(extra);
+ a.querySelector('.map-overlay-title')?.after(cols)}
+setInterval(()=>{aplicar();simbologia()},800);
+})();
