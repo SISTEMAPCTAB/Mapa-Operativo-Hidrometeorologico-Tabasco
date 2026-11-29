@@ -258,3 +258,4 @@ main{max-width:1500px;margin:auto;padding:14px}.summary{display:grid;grid-templa
 }
 /* celular: como estaba antes (una pieza por renglón) */
 @media (max-width:900px){.simb-col{display:block;margin-bottom:6px}.simb-col .legend-grid{display:block!important}.simb-item{display:flex;align-items:center;gap:6px;margin:3px 0}.simb-notas{color:#5e646a}}
+.ola-et{font-size:.72rem;font-weight:700;padding:1px 5px}.ola-c{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);vertical-align:-1px;margin:0 2px 0 6px}
