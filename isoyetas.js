@@ -40,21 +40,21 @@ function pintar(){
  const f=JSON.stringify(P.map(p=>[p.la,p.lo,p.v]))+activo;if(f===firma)return;firma=f;
  if(!activo||P.length<3){if(capa){map.removeLayer(capa);capa=null}leyenda();return}
  const [W,S,E,N]=MARCO,nx=Math.round((E-W)/PASO),ny=Math.round((N-S)/PASO);
- const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),img=g.createImageData(nx,ny);
+ let pint=0;const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),img=g.createImageData(nx,ny);
  for(let i=0;i<ny;i++){const la=N-(i+.5)*PASO;for(let j=0;j<nx;j++){const lo=W+(j+.5)*PASO,v=valor(P,la,lo);
   if(v===null||v<CLASES[0][0])continue;let col=null;for(const [u,rgb] of COL)if(v>=u)col=rgb;if(!col)continue;
-  const k=4*(i*nx+j);img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=150}}
+  pint++;const k=4*(i*nx+j);img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=150}}
  g.putImageData(img,0,0);
  const nueva=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:.85,interactive:false,className:'isoyetas-capa'});
  nueva.addTo(map);if(capa)map.removeLayer(capa);capa=nueva;capa.bringToBack&&capa.bringToBack();
- leyenda(P.length);
+ leyenda(P.length,pint,Math.max(...P.map(p=>p.v)));
 }
-function leyenda(n){
+function leyenda(n,pint,mx){
  let el=document.getElementById('leyendaIsoyetas');
  if(!el){const c=L.control({position:'bottomleft'});c.onAdd=()=>{const d=L.DomUtil.create('div','iso-leyenda');d.id='leyendaIsoyetas';L.DomEvent.disableClickPropagation(d);return d};c.addTo(map);el=document.getElementById('leyendaIsoyetas')}
  el.style.display=activo&&capa?'':'none';if(!capa)return;
  el.innerHTML='<b>Isoyetas · lluvia 24 h (mm)</b><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+u+(CLASES[i+1]?'–'+CLASES[i+1][0]:'+')+'</span>').join('')+
-  '</div><small>'+(n||'')+' estaciones · método del Modelo Rubio/Segovia/AMH (inverso de la distancia; fondo suave lejos de estaciones). Aproximación: entre estaciones la lluvia real puede ser distinta.</small>';
+  (pint===0?'<div class="iso-nada">Sin lluvia de 5 mm o más en las últimas 24 h (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><small>'+(n||'')+' estaciones · método del Modelo Rubio/Segovia/AMH (inverso de la distancia; fondo suave lejos de estaciones). Aproximación: entre estaciones la lluvia real puede ser distinta.</small>';
 }
 /* Mapas base: Calles (OSM), Satelital (Esri), Relieve (OpenTopoMap), Híbrido (Esri + etiquetas) */
 const BASES={
