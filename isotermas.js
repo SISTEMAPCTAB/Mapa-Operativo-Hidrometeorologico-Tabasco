@@ -1,5 +1,5 @@
 /* Isotermas: temperatura actual y sensación térmica (29-nov-2026, portal AMH).
- * Método del Modelo Grijalva-Usumacinta-Tonalá (V111aj): cada WeatherLink vigente (< 2 h) se lleva a nivel del mar con 6.5 °C/km,
+ * Método del Modelo Hidrológico AMH-TAB (V111aj): cada WeatherLink vigente (< 2 h) se lleva a nivel del mar con 6.5 °C/km,
  * se interpola por inverso de la distancia al cuadrado (<= 60 km) y se regresa a la altitud de cada celda (CEM 3.0 de INEGI, 0.01°).
  * Sensación térmica = índice de calor NOAA con la humedad interpolada. Sólo una superficie a la vez: al elegir isotermas se ocultan las isoyetas. */
 (()=>{'use strict';

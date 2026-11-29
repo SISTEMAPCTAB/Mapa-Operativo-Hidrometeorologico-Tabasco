@@ -1,5 +1,5 @@
 /* Isoyetas de lluvia 24 h y mapas base (29-nov-2026, portal AMH).
- * Método del Modelo Grijalva-Usumacinta-Tonalá (V111ex): inverso de la distancia al cuadrado con las estaciones a <= 60 km
+ * Método del Modelo Hidrológico AMH-TAB (V111ex): inverso de la distancia al cuadrado con las estaciones a <= 60 km
  * (distancia mínima 10 km), y lejos de las estaciones (> 30 km de la más cercana) un fondo suave gaussiano de 40 km.
  * Usa las mismas lecturas de 24 h que las gotas del mapa (CONAGUA horario y boletín, OCFS, SIH, WeatherLink, INSIVUMEH).
  * Clases del modelo (ISO_V110y). Estaciones que reportan 0 todos los días (falta de dato) se excluyen (EXCLUIR_LLUVIA_V111bz). */
@@ -70,7 +70,7 @@ function leyenda(n,pint,mx){
  el.style.display=activo&&capa?'':'none';if(!capa)return;
  const hh=d08hora?new Date(d08hora).toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'}):'';
  el.innerHTML='<button type="button" class="ley-min" aria-label="Minimizar" title="Minimizar">–</button><b>Isoyetas · '+(modo==='d08'?'lluvia desde las 8:00'+(hh?' (corte '+hh+')':''):'lluvia 24 h')+' (mm)</b><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+ETIQ[i]+'</span>').join('')+
-  (pint===0?'<div class="iso-nada">Sin lluvia de 5 mm o más '+(modo==='d08'?'desde las 8:00':'en las últimas 24 h')+' (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><details class="iso-det"><summary>'+(n||'')+' estaciones · cómo se calcula</summary><small>Método del Modelo Rubio/Segovia/AMH: inverso de la distancia con fondo suave lejos de las estaciones. Desde 50 mm usa la escala de lluvia del SMN (la misma de las gotas). Aproximación: entre estaciones la lluvia real puede ser distinta.</small></details>';
+  (pint===0?'<div class="iso-nada">Sin lluvia de 5 mm o más '+(modo==='d08'?'desde las 8:00':'en las últimas 24 h')+' (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><details class="iso-det"><summary>'+(n||'')+' estaciones · cómo se calcula</summary><small>Método del Modelo Hidrológico AMH-TAB: inverso de la distancia con fondo suave lejos de las estaciones. Desde 50 mm usa la escala de lluvia del SMN (la misma de las gotas). Aproximación: entre estaciones la lluvia real puede ser distinta.</small></details>';
 }
 /* Mapas base: Calles (OSM), Satelital (Esri), Relieve (OpenTopoMap), Híbrido (Esri + etiquetas) */
 const BASES={
