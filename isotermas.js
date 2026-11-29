@@ -33,7 +33,7 @@ function pintar(){
   let v=idw(EST,la,lo,p=>p.t+GRAD*cota(p.la,p.lo)??0);if(v===null)continue;v-=GRAD*z;
   if(modo==='calor'){const rh=idw(EST,la,lo,p=>p.rh);if(rh===null)continue;v=hi(v,rh)}
   let col=null;for(const [u,h] of cl)if(v>=u)col=h;if(!col)continue;n++;const k=4*(i*nx+j);
-  img.data[k]=parseInt(col.slice(1,3),16);img.data[k+1]=parseInt(col.slice(3,5),16);img.data[k+2]=parseInt(col.slice(5,7),16);img.data[k+3]=165}}
+  img.data[k]=parseInt(col.slice(1,3),16);img.data[k+1]=parseInt(col.slice(3,5),16);img.data[k+2]=parseInt(col.slice(5,7),16);img.data[k+3]=135}}
  g.putImageData(img,0,0);capa=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:.8,interactive:false}).addTo(map);leyenda(n);
 }
 function leyenda(n){
@@ -44,7 +44,7 @@ function leyenda(n){
  const cl=modo==='calor'?CALOR:TEMP;
  el.innerHTML='<b>Isotermas · '+(modo==='calor'?'sensación térmica':'temperatura actual')+' (°C)'+(hh?' · '+hh:'')+'</b><div class="iso-escala">'+
   cl.map(([u,c],k)=>'<span><i style="background:'+c+'"></i>'+(modo==='calor'?NOM_CALOR[k]+' ≥'+u:(u<=-50?'<'+cl[k+1][0]:'≥'+u))+'</span>').join('')+
-  '</div>'+(n===0&&modo==='calor'?'<div class="iso-nada">Ninguna zona en nivel de precaución por calor.</div>':'')+'<small>'+EST.length+' estaciones WeatherLink vigentes (< 2 h) · corregida por altitud (6.5 °C/km, CEM INEGI) · sin color a más de 60 km de una estación'+(modo==='calor'?' · índice de calor NOAA':'')+'.</small>';
+  '</div>'+(n===0&&modo==='calor'?'<div class="iso-nada">Ninguna zona en nivel de precaución por calor.</div>':'')+'<details class="iso-det"><summary>'+EST.length+' estaciones · cómo se calcula</summary><small>WeatherLink vigentes (< 2 h), corregida por altitud (6.5 °C/km, CEM INEGI); sin color a más de 60 km de una estación'+(modo==='calor'?'; índice de calor NOAA':'')+'.</small></details>';
 }
 function controles(){
  const ctl=document.querySelector('.controls');if(!ctl||document.getElementById('showIsotermas'))return;

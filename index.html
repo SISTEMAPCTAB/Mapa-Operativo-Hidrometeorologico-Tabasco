@@ -14,7 +14,7 @@
   <title>Mapa Operativo Hidrometeorológico · Tabasco</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=45">
+  <link rel="stylesheet" href="styles.css?v=47">
 <link rel="stylesheet" href="./diseno.css?v=20261127-5"></head>
 <body>
   <header class="topbar">
@@ -32,24 +32,9 @@
       <div class="card"><span>Alerta compuesta</span><b id="combinedAlert">—</b><small id="combinedDetail">Piloto preventivo</small></div>
     </section>
 
-    <section class="legend">
-      <div><b>Lluvia observada mostrada en mapa:</b>
-        <span class="chip rain-vf">Muy fuerte · 50.1–75 mm</span>
-        <span class="chip rain-intense">Intensa · 75.1–150 mm</span>
-        <span class="chip rain-torrential">Torrencial · 150.1–250 mm</span>
-        <span class="chip rain-extra">Extraordinaria · &gt;250 mm</span>
-      </div>
-      <div><b>Niveles / alerta operativa:</b>
-        <span class="chip green">Verde</span>
-        <span class="chip yellow">Amarillo</span>
-        <span class="chip orange">Naranja</span>
-        <span class="chip red">Rojo</span>
-        <span class="chip gray">Sin dato</span>
-      </div>
-      <div class="note">El mapa sólo representa lluvia observada desde categoría muy fuerte. El pronóstico SMN utiliza polígonos hidrológicos oficiales de CONAGUA para la referencia espacial. La alerta de niveles combina referencia oficial, tendencia y lluvia observada. No sustituye el semáforo oficial de CONAGUA/OCFS.</div>
-    </section>
+    
 
-    <div class="update-note">Consulta del mapa: cada 15 minutos (24/7). Lluvias CONAGUA &gt;50 mm (escala SMN): se conserva el máximo de 24 h reportado durante el ciclo operativo 08:00–08:00; se identifica como registro conservado si disminuye la lectura posterior. No se suman acumulados ni se confunde con lluvia actual. Niveles: según nueva lectura válida publicada por el Agente. Δ reporte = cambio desde la lectura válida previa; Δ24 h = cambio respecto de hace 24 horas. La diferencia al NAMO se muestra cuando la fuente proporciona ese dato.</div>
+    
 
     <section class="controls">
       <label><input type="checkbox" id="showLevels" checked> Niveles</label>
@@ -90,6 +75,8 @@
         <div class="map-overlay-row"><span><b>Aguas arriba:</b> estaciones de Chiapas y Guatemala</span></div>
       </aside>
     </div>
+
+    <details class="como-leer"><summary>¿Cómo se lee este mapa?</summary><p>El mapa sólo representa lluvia observada desde categoría muy fuerte. El pronóstico SMN utiliza polígonos hidrológicos oficiales de CONAGUA para la referencia espacial. La alerta de niveles combina referencia oficial, tendencia y lluvia observada. No sustituye el semáforo oficial de CONAGUA/OCFS.</p><p>Consulta del mapa: cada 15 minutos (24/7). Lluvias CONAGUA &gt;50 mm (escala SMN): se conserva el máximo de 24 h reportado durante el ciclo operativo 08:00–08:00; se identifica como registro conservado si disminuye la lectura posterior. No se suman acumulados ni se confunde con lluvia actual. Niveles: según nueva lectura válida publicada por el Agente. Δ reporte = cambio desde la lectura válida previa; Δ24 h = cambio respecto de hace 24 horas. La diferencia al NAMO se muestra cuando la fuente proporciona ese dato.</p><p>Superficie: sólo una a la vez (lluvia 24 h, lluvia desde las 8:00, temperatura o sensación térmica). Desde 50 mm, las isoyetas usan la misma escala de lluvia del SMN que las gotas y el pronóstico.</p></details>
 
     <section class="panel">
       <h2>Datos relevantes o de preocupación</h2>
@@ -132,5 +119,5 @@
       });
     }
   </script>
-<script src="./isoyetas.js?v=4" defer></script><script src="./isotermas.js?v=1" defer></script><script src="./diseno.js?v=20261127-5" defer></script></body>
+<script src="./isoyetas.js?v=5" defer></script><script src="./isotermas.js?v=2" defer></script><script src="./superficie.js?v=1" defer></script><script src="./diseno.js?v=20261127-5" defer></script></body>
 </html>
