@@ -27,7 +27,10 @@ function aplicar(){document.querySelectorAll('.iso-leyenda').forEach(el=>{el.cla
 function simbologia(){const a=document.querySelector('.map-overlay-legend');if(!a||a.dataset.cols)return;a.dataset.cols='1';
  const subs=[...a.querySelectorAll(':scope > .map-overlay-sub')],grids=[...a.querySelectorAll(':scope > .legend-grid')];if(subs.length<2||grids.length<2)return;
  const cols=document.createElement('div');cols.className='simb-cols';
- for(let i=0;i<2;i++){const c=document.createElement('div');c.className='simb-col';c.append(subs[i],grids[i]);cols.appendChild(c)}
+ for(let i=0;i<2;i++){const c=document.createElement('div');c.className='simb-col';
+  // cada par (ícono + texto) en una sola pieza para acomodarlos en renglón
+  const g=grids[i],k=[...g.children];g.innerHTML='';for(let j=0;j<k.length;j+=2){const it=document.createElement('span');it.className='simb-item';it.append(k[j]);if(k[j+1])it.append(k[j+1]);g.appendChild(it)}
+  c.append(subs[i],g);cols.appendChild(c)}
  const extra=document.createElement('div');extra.className='simb-col simb-notas';a.querySelectorAll(':scope > .map-overlay-note, :scope > .map-overlay-row').forEach(n=>extra.appendChild(n));cols.appendChild(extra);
  a.querySelector('.map-overlay-title')?.after(cols)}
 setInterval(()=>{aplicar();simbologia()},800);
