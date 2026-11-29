@@ -11,11 +11,24 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const km=(a,b,c,d)=>{const kx=111.32*Math.cos((a+c)/2*Math.PI/180);return Math.hypot((b-d)*kx,(a-c)*110.57)};
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const COL=CLASES.map(([u,c])=>[u,hex(c)]);
-let capa=null,firma='',activo=true,map=null;
+let capa=null,firma='',activo=true,map=null,modo='h24',D08=[],d08hora=null;
+// Acumulado desde las 8:00 (29-nov-2026, Gilberto): WeatherLink (campo d08, cada 30 min) + reporte horario CONAGUA (lluvia_hoy_desde_08_mm,
+// 6:00-18:00) del ciclo vigente. Se recarga cada 15 min.
+function inicioCiclo(){const ahora=new Date(),mx=new Date(ahora.getTime()-6*3600e3);const d=new Date(Date.UTC(mx.getUTCFullYear(),mx.getUTCMonth(),mx.getUTCDate(),14));if(mx.getUTCHours()<8)d.setUTCDate(d.getUTCDate()-1);return d}
+async function cargarD08(){
+ const U=window.MAP_CONFIG?.urls||{},J=u=>u?fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):null;
+ const [w,x,c]=await Promise.all([J(U.weather),J(U.weatherExtra),J(U.rainConagua)]);const ini=inicioCiclo(),P=[];let ult=0;
+ for(const r of [...(w?.stations||[]),...(x?.stations||[])]){const v=r.accumulations_mm?.d08,age=Number(r.age_seconds);
+  if(Number.isFinite(+v)&&Number.isFinite(+r.latitude)&&!(age>7200)){P.push({nombre:r.nombre,mm:+v,p:[+r.latitude,+r.longitude]});const t=Date.parse(r.observed_utc||'');if(t>ult)ult=t}}
+ const est=window.MAP_CONFIG?.stations||{};
+ for(const r of Array.isArray(c)?c:[]){const t=Date.parse(r.fecha_hora||'');if(!(t>=ini.getTime())||r.estado_hoy!=='observado'||!Number.isFinite(+r.lluvia_hoy_desde_08_mm))continue;
+  const hit=Object.entries(est).find(([k])=>norm(k)===norm(r.estacion));if(!hit)continue;P.push({nombre:r.estacion,mm:+r.lluvia_hoy_desde_08_mm,p:hit[1]});if(t>ult)ult=t}
+ D08=P;d08hora=ult||null;if(modo==='d08'){firma='';pintar()}
+}
 
 function puntos(){
  const vistos=new Map();
- for(const r of window.LLUVIA_24H_MAPA||[]){
+ for(const r of (modo==='d08'?D08:window.LLUVIA_24H_MAPA)||[]){
   const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;
   if(EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
   const la=+r.p[0],lo=+r.p[1];if(!Number.isFinite(la)||!Number.isFinite(lo))continue;
@@ -37,7 +50,7 @@ function valor(P,la,lo){
 }
 function pintar(){
  if(!map||!window.L)return;const P=puntos();
- const f=JSON.stringify(P.map(p=>[p.la,p.lo,p.v]))+activo;if(f===firma)return;firma=f;
+ activo=modo!=='off';const f=JSON.stringify(P.map(p=>[p.la,p.lo,p.v]))+modo;if(f===firma)return;firma=f;
  if(!activo||P.length<3){if(capa){map.removeLayer(capa);capa=null}leyenda();return}
  const [W,S,E,N]=MARCO,nx=Math.round((E-W)/PASO),ny=Math.round((N-S)/PASO);
  let pint=0;const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),img=g.createImageData(nx,ny);
@@ -53,8 +66,9 @@ function leyenda(n,pint,mx){
  let el=document.getElementById('leyendaIsoyetas');
  if(!el){const c=L.control({position:'bottomleft'});c.onAdd=()=>{const d=L.DomUtil.create('div','iso-leyenda');d.id='leyendaIsoyetas';L.DomEvent.disableClickPropagation(d);return d};c.addTo(map);el=document.getElementById('leyendaIsoyetas')}
  el.style.display=activo&&capa?'':'none';if(!capa)return;
- el.innerHTML='<b>Isoyetas · lluvia 24 h (mm)</b><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+u+(CLASES[i+1]?'–'+CLASES[i+1][0]:'+')+'</span>').join('')+
-  (pint===0?'<div class="iso-nada">Sin lluvia de 5 mm o más en las últimas 24 h (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><small>'+(n||'')+' estaciones · método del Modelo Rubio/Segovia/AMH (inverso de la distancia; fondo suave lejos de estaciones). Aproximación: entre estaciones la lluvia real puede ser distinta.</small>';
+ const hh=d08hora?new Date(d08hora).toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'}):'';
+ el.innerHTML='<b>Isoyetas · '+(modo==='d08'?'lluvia desde las 8:00'+(hh?' (corte '+hh+')':''):'lluvia 24 h')+' (mm)</b><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+u+(CLASES[i+1]?'–'+CLASES[i+1][0]:'+')+'</span>').join('')+
+  (pint===0?'<div class="iso-nada">Sin lluvia de 5 mm o más '+(modo==='d08'?'desde las 8:00':'en las últimas 24 h')+' (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><small>'+(n||'')+' estaciones · método del Modelo Rubio/Segovia/AMH (inverso de la distancia; fondo suave lejos de estaciones). Aproximación: entre estaciones la lluvia real puede ser distinta.</small>';
 }
 /* Mapas base: Calles (OSM), Satelital (Esri), Relieve (OpenTopoMap), Híbrido (Esri + etiquetas) */
 const BASES={
@@ -76,9 +90,10 @@ function ponerBase(k){
 function controles(){
  const ctl=document.querySelector('.controls');
  if(ctl&&!document.getElementById('showIsoyetas')){
-  const lb=document.createElement('label');lb.innerHTML='<input type="checkbox" id="showIsoyetas" checked> Isoyetas 24 h';
+  const lb=document.createElement('label');lb.className='forecast-control';lb.innerHTML='Isoyetas <select id="showIsoyetas" aria-label="Isoyetas de lluvia"><option value="h24">24 h</option><option value="d08">Desde las 8:00</option><option value="off">Ocultas</option></select>';
   const ref=document.getElementById('showUpstream')?.closest('label');ref?ref.after(lb):ctl.prepend(lb);
-  lb.querySelector('input').addEventListener('change',e=>{activo=e.target.checked;firma='';pintar()});
+  const sel=lb.querySelector('select');try{const m=localStorage.getItem('mapaIsoyetas');if(m){sel.value=m;modo=m}}catch(e){}
+  sel.addEventListener('change',e=>{modo=e.target.value;try{localStorage.setItem('mapaIsoyetas',modo)}catch(_){}firma='';pintar()});
  }
  if(!document.getElementById('basesMapa')){
   const cc=L.control({position:'bottomright'});let b;cc.onAdd=()=>{b=L.DomUtil.create('div','bases-mapa');b.id='basesMapa';L.DomEvent.disableClickPropagation(b);L.DomEvent.disableScrollPropagation(b);return b};cc.addTo(map);
@@ -94,4 +109,5 @@ function inicio(){map=window.TONALA_MAP;if(!map||!window.L)return false;controle
 window.addEventListener('lluvia-24h',()=>{if(!map)inicio();else pintar()});
 window.addEventListener('tonala-map-ready',()=>setTimeout(inicio,0));
 const t=setInterval(()=>{if(inicio())clearInterval(t)},700);
+cargarD08();setInterval(cargarD08,15*60e3);
 })();
