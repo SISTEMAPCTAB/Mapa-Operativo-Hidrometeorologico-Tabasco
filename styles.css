@@ -220,3 +220,18 @@ main{max-width:1500px;margin:auto;padding:14px}.summary{display:grid;grid-templa
 .forecast-issue{font-size:.78rem;line-height:1.35;background:#f5f4f1;border-radius:8px;padding:7px 8px;margin:6px 0 9px;overflow-wrap:anywhere}
 .forecast-issue a{color:var(--wine);font-weight:700;pointer-events:auto}
 .forecast-summary{pointer-events:auto}
+/* Isoyetas y mapas base (29-nov-2026) */
+.map-wrap{position:relative}
+.iso-leyenda{background:rgba(255,255,255,.95);border-radius:12px;padding:8px 11px;box-shadow:0 4px 16px rgba(15,42,77,.18);max-width:300px;font-size:.78rem;color:#173a66}
+.iso-leyenda b{font-size:.84rem}.iso-leyenda small{display:block;color:#5e646a;margin-top:4px;line-height:1.3}
+.iso-escala{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px}.iso-escala span{display:inline-flex;align-items:center;gap:4px}
+.iso-escala i{display:inline-block;width:16px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.12)}
+.bases-mapa{background:#0f2a4d;color:#fff;border-radius:14px;padding:9px 10px 10px;box-shadow:0 6px 20px rgba(0,0,0,.28);width:250px;font-size:.8rem}
+.bases-tit{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.bases-min{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:0 9px;font-size:1rem;line-height:1.4}
+.bases-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.base-op{background:#173a66;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:7px 8px;text-align:left;font-size:.78rem;display:flex;flex-direction:column;gap:1px;cursor:pointer}
+.base-op span{color:#b9cce6;font-size:.7rem}.base-op.activa{border-color:#7fb0ef;background:#1f4f8f;box-shadow:inset 0 0 0 1px #7fb0ef}
+.bases-mapa.min .bases-grid{display:none}.bases-mapa.min{width:auto}
+.leaflet-container .base-op{all:unset;box-sizing:border-box;background:#173a66;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:7px 8px;font-size:.78rem;display:flex;flex-direction:column;gap:1px;cursor:pointer}.leaflet-container .base-op.activa{border-color:#7fb0ef;background:#1f4f8f}
+@media (max-width:700px){.bases-mapa{width:190px}.iso-leyenda{max-width:190px}}
