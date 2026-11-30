@@ -334,8 +334,10 @@ async function load(){
  document.getElementById("statusText").textContent="Actualizando…";
  const [levels,rainCon,climaCon,sihRain,weather,extra,f1,insRain,insLevels,publicSources,mapping,geojson]=await Promise.all([
    fetchJSON(C.urls.levels),fetchJSON(C.urls.rainConagua),fetchJSON(C.urls.climaConagua),fetchJSON(C.urls.sihRain),fetchJSON(C.urls.weather),fetchJSON(C.urls.weatherExtra),
-   fetchText(C.urls.fuente1),fetchJSON(C.urls.insivumehRain),fetchJSON(C.urls.insivumehLevels),fetchJSON(C.urls.publicSources),fetchJSON(C.urls.forecastMapping),fetchJSON(C.urls.forecastGeojson)
+   fetchText(C.urls.fuente1),fetchJSON(C.urls.insivumehRain),fetchJSON(C.urls.insivumehLevels),fetchJSON(C.urls.publicSources),fetchJSON(C.urls.forecastMapping),Promise.resolve(forecastGeojson)
  ]);
+ // 30-nov-2026: el contorno de subcuencas (estático) ya no detiene la carga del mapa: se pide una vez, en paralelo y con caché del navegador.
+ if(!forecastGeojson&&!window.__geoSubcuencas){window.__geoSubcuencas=fetch(C.urls.forecastGeojson+"?v=2").then(r=>r.ok?r.json():null).catch(()=>null).then(g=>{if(g){forecastGeojson=g;try{renderForecast()}catch(e){}}else{window.__geoSubcuencas=null}})}
  // No borrar precipitaciones previamente dibujadas ante un fallo transitorio
  // del archivo primario del Agente: la capa se mantiene hasta la próxima consulta válida.
  if(!Array.isArray(rainCon)){
@@ -344,7 +346,7 @@ async function load(){
  }
  latestForecastData=publicSources;
  forecastMapping=mapping;
- forecastGeojson=geojson;
+ if(geojson)forecastGeojson=geojson;
  const off=parseOfficial(f1),rains=[],seenConagua=new Set(),staleHourly=new Set(),currentCycle=cycle08();
  // Mantener exactamente el periodo del resumen del Agente: 24 h precedentes,
  // NO la columna "hoy desde 08:00" (que se reinicia a cero cada mañana).
