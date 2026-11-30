@@ -5,8 +5,8 @@
 (()=>{'use strict';
 const PASO=0.02,R=60,GRAD=0.0065;
 const TEMP=[[-99,'#313695'],[18,'#2c7bb6'],[22,'#abd9e9'],[26,'#ffffbf'],[30,'#fdae61'],[34,'#f46d43'],[38,'#d73027']];
-const CALOR=[[26.7,'#ffffb2'],[32.2,'#fecc5c'],[39.4,'#fd8d3c'],[51.7,'#e31a1c']];
-const NOM_CALOR=['Precaución','Precaución extrema','Peligro','Peligro extremo'];
+const CALOR=[[-99,'#cfe8f3'],[26.7,'#ffffb2'],[32.2,'#fecc5c'],[39.4,'#fd8d3c'],[51.7,'#e31a1c']];
+const NOM_CALOR=['Sin riesgo por calor','Precaución','Precaución extrema','Peligro','Peligro extremo'];
 const km=(a,b,c,d)=>{const kx=111.32*Math.cos((a+c)/2*Math.PI/180);return Math.hypot((b-d)*kx,(a-c)*110.57)};
 let map=null,capa=null,modo='off',DEM=null,EST=[],hora=null,firma='';
 function hi(tc,rh){const t=tc*9/5+32;if(t<80||rh<40)return tc;let h=-42.379+2.04901523*t+10.14333127*rh-.22475541*t*rh-.00683783*t*t-.05481717*rh*rh+.00122874*t*t*rh+.00085282*t*rh*rh-.00000199*t*t*rh*rh;
@@ -32,7 +32,7 @@ function pintar(){
  for(let i=0;i<ny;i++){const la=N-(i+.5)*PASO;for(let j=0;j<nx;j++){const lo=W+(j+.5)*PASO,z=cota(la,lo);if(z===null)continue;
   let v=idw(EST,la,lo,p=>p.t+GRAD*cota(p.la,p.lo)??0);if(v===null)continue;v-=GRAD*z;
   if(modo==='calor'){const rh=idw(EST,la,lo,p=>p.rh);if(rh===null)continue;v=hi(v,rh)}
-  let col=null;for(const [u,h] of cl)if(v>=u)col=h;if(!col)continue;n++;const k=4*(i*nx+j);
+  let col=null;for(const [u,h] of cl)if(v>=u)col=h;if(!col)continue;if(modo!=='calor'||v>=26.7)n++;const k=4*(i*nx+j);
   img.data[k]=parseInt(col.slice(1,3),16);img.data[k+1]=parseInt(col.slice(3,5),16);img.data[k+2]=parseInt(col.slice(5,7),16);img.data[k+3]=135}}
  g.putImageData(img,0,0);capa=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:.8,interactive:false}).addTo(map);leyenda(n);
 }
@@ -43,8 +43,8 @@ function leyenda(n){
  const hh=hora?new Date(hora).toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'}):'';
  const cl=modo==='calor'?CALOR:TEMP;
  el.innerHTML='<button type="button" class="ley-min" aria-label="Minimizar" title="Minimizar">–</button><b>Isotermas · '+(modo==='calor'?'sensación térmica':'temperatura actual')+' (°C)'+(hh?' · '+hh:'')+'</b><div class="iso-escala">'+
-  cl.map(([u,c],k)=>'<span><i style="background:'+c+'"></i>'+(modo==='calor'?NOM_CALOR[k]+' ≥'+u:(u<=-50?'<'+cl[k+1][0]:'≥'+u))+'</span>').join('')+
-  '</div>'+(n===0&&modo==='calor'?'<div class="iso-nada">Ninguna zona en nivel de precaución por calor.</div>':'')+'<details class="iso-det"><summary>'+EST.length+' estaciones · cómo se calcula</summary><small>WeatherLink vigentes (< 2 h), corregida por altitud (6.5 °C/km, CEM INEGI); sin color a más de 60 km de una estación'+(modo==='calor'?'; índice de calor NOAA':'')+'.</small></details>';
+  cl.map(([u,c],k)=>'<span><i style="background:'+c+'"></i>'+(modo==='calor'?(u<=-50?NOM_CALOR[k]+' (<26.7)':NOM_CALOR[k]+' ≥'+u):(u<=-50?'<'+cl[k+1][0]:'≥'+u))+'</span>').join('')+
+  '</div>'+(n===0&&modo==='calor'?'<div class="iso-nada">Ninguna zona en nivel de precaución por calor; la sensación térmica está por debajo de 26.7 °C (en azul claro). El índice de calor NOAA sólo aplica desde 26.7 °C.</div>':'')+'<details class="iso-det"><summary>'+EST.length+' estaciones · cómo se calcula</summary><small>WeatherLink vigentes (< 2 h), corregida por altitud (6.5 °C/km, CEM INEGI); sin color a más de 60 km de una estación'+(modo==='calor'?'; índice de calor NOAA':'')+'.</small></details>';
 }
 function controles(){
  const ctl=document.querySelector('.controls');if(!ctl||document.getElementById('showIsotermas'))return;
