@@ -70,7 +70,7 @@ function leyenda(n,pint,mx){
  if(!el){const c=L.control({position:'bottomleft'});c.onAdd=()=>{const d=L.DomUtil.create('div','iso-leyenda');d.id='leyendaIsoyetas';L.DomEvent.disableClickPropagation(d);return d};c.addTo(map);el=document.getElementById('leyendaIsoyetas')}
  el.style.display=activo&&capa?'':'none';if(!capa)return;
  const hh=d08hora?new Date(d08hora).toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'}):'';
- el.innerHTML='<button type="button" class="ley-min" aria-label="Minimizar" title="Minimizar">–</button><b>Isoyetas · '+(modo==='d08'?'lluvia desde las 8:00'+(hh?' (corte '+hh+')':''):'lluvia 24 h')+' (mm)</b><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+ETIQ[i]+'</span>').join('')+
+ el.innerHTML='<button type="button" class="ley-min" aria-label="Minimizar" title="Minimizar">–</button><b>Isoyetas · '+(modo==='d08'?'lluvia desde las 8:00'+(hh?' (corte '+hh+')':''):'lluvia 24 h')+' (mm)</b><div class="iso-modo" style="display:flex;gap:4px;margin:4px 0">'+[['h24','24 h anteriores'],['d08','Desde las 8:00']].map(([v,t])=>'<button type="button" data-iso="'+v+'" style="flex:1;padding:3px 6px;border-radius:4px;border:1px solid #2b6a8a;font:600 11px sans-serif;cursor:pointer;'+(modo===v?'background:#2b6a8a;color:#fff':'background:#fff;color:#2b6a8a')+'">'+t+'</button>').join('')+'</div><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+ETIQ[i]+'</span>').join('')+
   (pint===0?'<div class="iso-nada">Sin lluvia de 5 mm o más '+(modo==='d08'?'desde las 8:00':'en las últimas 24 h')+' (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><details class="iso-det"><summary>'+(n||'')+' estaciones · cómo se calcula</summary><small>Método del Modelo Hidrológico AMH-TAB: inverso de la distancia con fondo suave lejos de las estaciones. Desde 50 mm usa la escala de lluvia del SMN (la misma de las gotas). Aproximación: entre estaciones la lluvia real puede ser distinta.</small></details>';
 }
 /* Mapas base: Calles (OSM), Satelital (Esri), Relieve (OpenTopoMap), Híbrido (Esri + etiquetas) */
@@ -98,6 +98,10 @@ async function subcuencas(){
   capaSub=L.geoJSON(D,{pane:'subcPane',style:{color:'#1b1b1b',weight:1,opacity:.8,fill:true,fillOpacity:0},
    onEachFeature:(f,l)=>l.bindTooltip(f.properties.n+' ('+f.properties.cve+', '+f.properties.km2.toLocaleString('es-MX')+' km²)',{sticky:true})})}
  if(SUBC&&!map.hasLayer(capaSub))capaSub.addTo(map)}
+// 30-nov-2026 (Gilberto): botones en la leyenda para cambiar entre 24 h anteriores y desde las 8:00 (sincroniza el selector Superficie).
+document.addEventListener('click',e=>{const b=e.target.closest('.iso-modo button');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.iso;
+ const sup=document.getElementById('superficieSel');if(sup){sup.value=v;sup.dispatchEvent(new Event('change',{bubbles:true}))}
+ else{const s=document.getElementById('showIsoyetas');if(s){s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}}},true);
 function controles(){
  if(!document.getElementById('opIso')){
   const cc=L.control({position:'bottomleft'});cc.onAdd=()=>{const d=L.DomUtil.create('div','iso-op');d.style.cssText='background:#fff;padding:5px 8px;border-radius:4px;font:12px sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)';
