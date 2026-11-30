@@ -1,10 +1,10 @@
 /* Isoyetas de lluvia 24 h y mapas base (29-nov-2026, portal AMH).
- * Método del Modelo Hidrológico AMH-TAB (V111ex): inverso de la distancia al cuadrado con las estaciones a <= 60 km
- * (distancia mínima 10 km), y lejos de las estaciones (> 30 km de la más cercana) un fondo suave gaussiano de 40 km.
+ * Método del Modelo Hidrológico AMH-TAB (V111ex): inverso de la distancia al cuadrado (mínima 2 km) con fondo gaussiano de 20 km
+ * (V111ga, 30-nov-2026); sin color a más de 50 km de una estación.
  * Usa las mismas lecturas de 24 h que las gotas del mapa (CONAGUA horario y boletín, OCFS, SIH, WeatherLink, INSIVUMEH).
  * Clases del modelo (ISO_V110y). Estaciones que reportan 0 todos los días (falta de dato) se excluyen (EXCLUIR_LLUVIA_V111bz). */
 (()=>{'use strict';
-const MARCO=[-94.4,16.6,-90.9,18.75],PASO=0.02,R=30,DMIN=10,FONDO=40;
+const MARCO=[-94.4,16.6,-90.9,18.75],PASO=0.02,R=50,DMIN=2,FONDO=20;
 // 29-nov-2026: desde 50 mm, mismos cortes y colores que las gotas y el pronóstico SMN (escala SMN); azules sólo por debajo de 50 mm
 const CLASES=[[5,'#c6e9f7'],[20,'#6fc3ea'],[50.05,'#f2d600'],[75.05,'#f28c00'],[150.05,'#d62828'],[250.05,'#6a2ca0']];
 const ETIQ=['5–20','20–50','Muy fuerte 50.1–75','Intensa 75.1–150','Torrencial 150.1–250','Extraordinaria >250'];
@@ -39,16 +39,16 @@ function puntos(){
  }
  return [...vistos.values()];
 }
+// 30-nov-2026: igual que el modelo (V111ga): inverso de la distancia (mínima 2 km) con las estaciones a <= 100 km más un fondo de peso fijo
+// (como una estación a 20 km) con la media gaussiana de 20 km; sin color a más de 50 km de una estación. Antes la distancia mínima de 10 km
+// pintaba lluvia sobre estaciones en 0 (Huimanguillo, Teapa el 30-nov).
 function valor(P,la,lo){
- let sw=0,sv=0,gw=0,gv=0,dmin=1e9;
- for(const p of P){const d=km(la,lo,p.la,p.lo);if(d<dmin)dmin=d;
-  const g=Math.exp(-((d/FONDO)**2)/2);gw+=g;gv+=g*p.v;
-  if(d<=2*R){const w=1/Math.max(d,DMIN)**2;sw+=w;sv+=w*p.v}}
- if(dmin>3*R)return null;                       // demasiado lejos de cualquier estación: sin isoyeta
- const fondo=gw>1e-9?gv/gw:0;
- if(dmin<=R&&sw>0)return sv/sw;
- const t=Math.min(1,(dmin-R)/R);                // transición suave hacia el fondo
- return sw>0?(1-t)*(sv/sw)+t*fondo:fondo;
+ let dmin=1e9,gw=0,gv=0;const c=[];
+ for(const p of P){const d=km(la,lo,p.la,p.lo);if(d<dmin)dmin=d;if(d<=2*R){c.push([p,d]);const g=Math.exp(-0.5*(d/FONDO)**2);gw+=g;gv+=g*p.v}}
+ if(dmin>R||!c.length)return null;
+ const w0=1/FONDO**2;let sw=w0,sv=w0*(gw>1e-12?gv/gw:0);
+ for(const [p,d] of c){const w=1/Math.max(d,DMIN)**2;sw+=w;sv+=w*p.v}
+ return sv/sw;
 }
 function pintar(){
  if(!map||!window.L)return;const P=puntos();
