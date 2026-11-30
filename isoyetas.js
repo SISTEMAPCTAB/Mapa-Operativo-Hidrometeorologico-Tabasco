@@ -13,6 +13,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const km=(a,b,c,d)=>{const kx=111.32*Math.cos((a+c)/2*Math.PI/180);return Math.hypot((b-d)*kx,(a-c)*110.57)};
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const COL=CLASES.map(([u,c])=>[u,hex(c)]);
+let OP=.85,SUBC=false,capaSub=null;try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
 let capa=null,firma='',activo=true,map=null,modo='h24',D08=[],d08hora=null;
 // Acumulado desde las 8:00 (29-nov-2026, Gilberto): WeatherLink (campo d08, cada 30 min) + reporte horario CONAGUA (lluvia_hoy_desde_08_mm,
 // 6:00-18:00) del ciclo vigente. Se recarga cada 15 min.
@@ -60,7 +61,7 @@ function pintar(){
   if(v===null||v<CLASES[0][0])continue;let col=null;for(const [u,rgb] of COL)if(v>=u)col=rgb;if(!col)continue;
   pint++;const k=4*(i*nx+j);img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=150}}
  g.putImageData(img,0,0);
- const nueva=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:.85,interactive:false,className:'isoyetas-capa'});
+ const nueva=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:OP,interactive:false,className:'isoyetas-capa'});
  nueva.addTo(map);if(capa)map.removeLayer(capa);capa=nueva;capa.bringToBack&&capa.bringToBack();
  leyenda(P.length,pint,Math.max(...P.map(p=>p.v)));
 }
@@ -89,7 +90,23 @@ function ponerBase(k){
  document.querySelectorAll('.base-op').forEach(b=>b.classList.toggle('activa',b.dataset.base===k));
  try{localStorage.setItem('mapaBase',k)}catch(e){}
 }
+// 30-nov-2026 (Gilberto): control como el del modelo (V111by): transparencia de la lluvia y subcuencas INEGI 1:50,000 encima.
+async function subcuencas(){
+ if(!SUBC){if(capaSub&&map.hasLayer(capaSub))map.removeLayer(capaSub);return}
+ if(!capaSub){const D=await fetch('data/subcuencas-inegi.geojson?v=1').then(r=>r.ok?r.json():null).catch(()=>null);if(!D)return;
+  if(!map.getPane('subcPane')){map.createPane('subcPane');map.getPane('subcPane').style.zIndex=470}
+  capaSub=L.geoJSON(D,{pane:'subcPane',style:{color:'#1b1b1b',weight:1,opacity:.8,fill:true,fillOpacity:0},
+   onEachFeature:(f,l)=>l.bindTooltip(f.properties.n+' ('+f.properties.cve+', '+f.properties.km2.toLocaleString('es-MX')+' km²)',{sticky:true})})}
+ if(SUBC&&!map.hasLayer(capaSub))capaSub.addTo(map)}
 function controles(){
+ if(!document.getElementById('opIso')){
+  const cc=L.control({position:'bottomleft'});cc.onAdd=()=>{const d=L.DomUtil.create('div','iso-op');d.style.cssText='background:#fff;padding:5px 8px;border-radius:4px;font:12px sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)';
+   d.innerHTML='<label style="display:flex;align-items:center;gap:6px;margin:0">Lluvia <input id="opIso" type="range" min="20" max="100" step="5" value="'+Math.round(OP*100)+'" style="width:110px;padding:0;margin:0"> <span id="opIsoT">'+Math.round(OP*100)+' %</span></label>'+
+    '<label style="display:flex;align-items:center;gap:4px;margin:2px 0 0;cursor:pointer"><input id="subcIso" type="checkbox" style="width:auto;margin:0;padding:0"'+(SUBC?' checked':'')+'> Subcuencas</label>';
+   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+   d.querySelector('#opIso').addEventListener('input',e=>{OP=e.target.value/100;d.querySelector('#opIsoT').textContent=e.target.value+' %';if(capa)capa.setOpacity(OP);try{localStorage.setItem('mapaIsoOp',OP)}catch(_){}});
+   d.querySelector('#subcIso').addEventListener('change',e=>{SUBC=e.target.checked;try{localStorage.setItem('mapaSubc',SUBC?'1':'0')}catch(_){}subcuencas()});return d};
+  cc.addTo(map);subcuencas()}
  const ctl=document.querySelector('.controls');
  if(ctl&&!document.getElementById('showIsoyetas')){
   const lb=document.createElement('label');lb.className='forecast-control';lb.innerHTML='Isoyetas <select id="showIsoyetas" aria-label="Isoyetas de lluvia"><option value="h24">24 h</option><option value="d08">Desde las 8:00</option><option value="off">Ocultas</option></select>';
