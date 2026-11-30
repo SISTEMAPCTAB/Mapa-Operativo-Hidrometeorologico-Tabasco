@@ -318,7 +318,8 @@ function isChiapasOrGuatemala(r){
  return /chiapas|guatemala|peten|insivumeh/.test(t);
 }
 function insLevelRows(doc){
- return (doc?.estaciones||[]).filter(x=>x.estado_dato==="observado"&&finite(x.nivel_instantaneo_m)).map(x=>({
+ // 30-nov-2026 (Gilberto): en "Datos relevantes" sólo las estaciones de Guatemala que alcanzan o rebasan su máximo de referencia estadística.
+ return (doc?.estaciones||[]).filter(x=>x.estado_dato==="observado"&&finite(x.nivel_instantaneo_m)&&finite(x.nivel_referencia_max_m)&&Number(x.nivel_instantaneo_m)>=Number(x.nivel_referencia_max_m)).map(x=>({
    type:"INSIVUMEH nivel",name:x.estacion,river:x.rio||null,status:"Monitoreo",detail:`${fmt(x.nivel_instantaneo_m,2)} m · Máximo de referencia estadística: ${fmt(x.nivel_referencia_max_m,2)} m${finite(x.nivel_referencia_max_m)?` · Diferencia: ${Number(x.nivel_instantaneo_m)>=Number(x.nivel_referencia_max_m)?"+":""}${fmt(Number(x.nivel_instantaneo_m)-Number(x.nivel_referencia_max_m),2)} m`:""} · ${esc(x.rio||"río s/d")} · ${esc(x.ubicacion||"Guatemala")} · No equivale a NAMO ni a umbral de inundación`,priority:1
  }));
 }
