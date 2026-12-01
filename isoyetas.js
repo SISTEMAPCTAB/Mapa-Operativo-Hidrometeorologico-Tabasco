@@ -15,7 +15,8 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const km=(a,b,c,d)=>{const kx=111.32*Math.cos((a+c)/2*Math.PI/180);return Math.hypot((b-d)*kx,(a-c)*110.57)};
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const COL=CLASES.map(([u,c])=>[u,hex(c)]);
-let OP=.9,SUBC=false,capaSub=null;try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
+let OP=.9,SUBC=false,capaSub=null,EST=false,capaEst=null;try{EST=localStorage.getItem('mapaEstLluvia')==='1'}catch(e){}
+try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
 let capa=null,firma='',activo=true,map=null,modo='h24',D08=[],d08hora=null;
 // Acumulado desde las 8:00 (29-nov-2026, Gilberto): WeatherLink (campo d08, cada 30 min) + reporte horario CONAGUA (lluvia_hoy_desde_08_mm,
 // 6:00-18:00) del ciclo vigente. Se recarga cada 15 min.
@@ -60,10 +61,24 @@ let MASK=null;fetch('data/tierra-mascara.json?v=1').then(r=>r.ok?r.json():null).
 function tierra(la,lo){if(!MASK)return true;const [W,S,E,N]=MASK.marco;
  if(lo<W)return la<=18.15;if(la>N)return lo>E;if(lo>E||la<S)return true;
  const i=Math.floor((N-la)/MASK.paso),j=Math.floor((lo-W)/MASK.paso);if(i<0||j<0||i>=MASK.ny||j>=MASK.nx)return true;const k=i*MASK.nx+j;return (MASK.u[k>>3]>>(7-(k&7)))&1}
+// 1-dic-2026 (Gilberto): casilla "Estaciones de lluvia": todas las estaciones que entran a las isoyetas como puntos chicos con su lluvia
+// (misma ventana que las isoyetas: 24 h o desde las 8:00). Color del punto = escala de las isoyetas; blanco si < 1 mm.
+function estaciones(){
+ if(capaEst){map.removeLayer(capaEst);capaEst=null}
+ if(!EST||modo==='off')return;
+ if(!map.getPane('estLluviaPane')){map.createPane('estLluviaPane');map.getPane('estLluviaPane').style.zIndex=480}
+ const L_=[],vistos=new Set();
+ for(const r of (modo==='d08'?D08:window.LLUVIA_24H_MAPA)||[]){
+  const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;if(EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
+  const la=+r.p[0],lo=+r.p[1];if(!Number.isFinite(la)||!Number.isFinite(lo))continue;const id=la.toFixed(3)+','+lo.toFixed(3)+k;if(vistos.has(id))continue;vistos.add(id);
+  let col='#ffffff';for(const [u,c] of CLASES)if(r.mm>=u)col=c;
+  L_.push(L.circleMarker([la,lo],{pane:'estLluviaPane',radius:4.5,color:'#334155',weight:1,fillColor:col,fillOpacity:1})
+   .bindTooltip('<b>'+String(r.nombre).replace(/[<>&]/g,'')+'</b>'+(r.fuente?'<br><small>'+String(r.fuente).replace(/[<>&]/g,'')+'</small>':'')+'<br>'+(+r.mm).toFixed(1)+' mm '+(modo==='d08'?'desde las 8:00':'en 24 h'),{direction:'top'}))}
+ capaEst=L.layerGroup(L_).addTo(map)}
 function pintar(){
  if(!map||!window.L)return;const P=puntos();
  activo=modo!=='off';const f=JSON.stringify(P.map(p=>[p.la,p.lo,p.v]))+modo;if(f===firma)return;firma=f;
- if(!activo||P.length<3){if(capa){map.removeLayer(capa);capa=null}leyenda();return}
+ if(!activo||P.length<3){if(capa){map.removeLayer(capa);capa=null}leyenda();try{estaciones()}catch(e){}return}
  const [W,S,E,N]=MARCO,nx=Math.round((E-W)/PASO),ny=Math.round((N-S)/PASO);
  let pint=0;const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),img=g.createImageData(nx,ny);
  for(let i=0;i<ny;i++){const la=N-(i+.5)*PASO;for(let j=0;j<nx;j++){const lo=W+(j+.5)*PASO,v=tierra(la,lo)?valor(P,la,lo):null;
@@ -72,7 +87,7 @@ function pintar(){
  g.putImageData(img,0,0);
  const nueva=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:OP,interactive:false,className:'isoyetas-capa'});
  nueva.addTo(map);if(capa)map.removeLayer(capa);capa=nueva;capa.bringToBack&&capa.bringToBack();
- leyenda(P.length,pint,Math.max(...P.map(p=>p.v)));
+ leyenda(P.length,pint,Math.max(...P.map(p=>p.v)));try{estaciones()}catch(e){}
 }
 function leyenda(n,pint,mx){
  let el=document.getElementById('leyendaIsoyetas');
@@ -115,9 +130,10 @@ function controles(){
  if(!document.getElementById('opIso')){
   const cc=L.control({position:'bottomleft'});cc.onAdd=()=>{const d=L.DomUtil.create('div','iso-op');d.style.cssText='background:#fff;padding:5px 8px;border-radius:4px;font:12px sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)';
    d.innerHTML='<label style="display:flex;align-items:center;gap:6px;margin:0">Lluvia <input id="opIso" type="range" min="20" max="100" step="5" value="'+Math.round(OP*100)+'" style="width:110px;padding:0;margin:0"> <span id="opIsoT">'+Math.round(OP*100)+' %</span></label>'+
-    '<label style="display:flex;align-items:center;gap:4px;margin:2px 0 0;cursor:pointer"><input id="subcIso" type="checkbox" style="width:auto;margin:0;padding:0"'+(SUBC?' checked':'')+'> Subcuencas</label>';
+    '<label style="display:flex;align-items:center;gap:4px;margin:2px 0 0;cursor:pointer"><input id="estIso" type="checkbox" style="width:auto;margin:0;padding:0"'+(EST?' checked':'')+'> Estaciones de lluvia</label>'+'<label style="display:flex;align-items:center;gap:4px;margin:2px 0 0;cursor:pointer"><input id="subcIso" type="checkbox" style="width:auto;margin:0;padding:0"'+(SUBC?' checked':'')+'> Subcuencas</label>';
    L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
    d.querySelector('#opIso').addEventListener('input',e=>{OP=e.target.value/100;d.querySelector('#opIsoT').textContent=e.target.value+' %';if(capa)capa.setOpacity(OP);try{localStorage.setItem('mapaIsoOp',OP)}catch(_){}});
+   d.querySelector('#estIso').addEventListener('change',e=>{EST=e.target.checked;try{localStorage.setItem('mapaEstLluvia',EST?'1':'0')}catch(_){}estaciones()});
    d.querySelector('#subcIso').addEventListener('change',e=>{SUBC=e.target.checked;try{localStorage.setItem('mapaSubc',SUBC?'1':'0')}catch(_){}subcuencas()});return d};
   cc.addTo(map);subcuencas()}
  const ctl=document.querySelector('.controls');
