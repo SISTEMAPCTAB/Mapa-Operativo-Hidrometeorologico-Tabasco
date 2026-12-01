@@ -288,7 +288,7 @@ function popupLevel(r,off,sev,rain){
  return `<div class="popup-title">${esc(r.estacion)}</div><div class="popup-grid">
  <b>Río</b><span>${esc(riverForStation(r))}</span><b>Nivel</b><span>${fmt(r.ultimo_nivel)} m</span>
  <b>Lectura real</b><span>${esc(levelObservedText(r))}</span>
- <b>Tendencia</b><span>${esc(r.tendencia||"s/d")}<br><small>calculada por el Agente con las lecturas de las últimas 6–24 h (no la publica CONAGUA)</small></span>
+ <b>Tendencia</b><span>${esc(r.tendencia||"s/d")}<br><small>calculada por el Modelo Hidrológico AMH-TAB con las lecturas de las últimas 6–24 h (no la publica CONAGUA)</small></span>
  <b>Δ reporte anterior</b><span>${fmt(r.delta_reporte)} m · desde la lectura válida previa</span>
  <b>Δ24 h</b><span>${fmt(r.delta_24h)} m · respecto de 24 h atrás</span>
  <b>Diferencia al NAMO</b><span><strong>${esc(namoDistanceText(r.distancia_namo))}</strong></span>
@@ -523,7 +523,7 @@ async function load(){
  document.getElementById("alertsTable").innerHTML=filtered.length?
  `<table><thead><tr><th>Tipo</th><th>Estación</th><th>Condición</th><th>Dato relevante</th></tr></thead><tbody>${filtered.map(a=>`<tr><td>${esc(a.type)}</td><td><b>${esc(a.name)}</b>${a.river?`<br><small class="muted">Río: ${esc(a.river)}</small>`:""}</td><td>${esc(a.status)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</tbody></table>`:
  "<p>Sin datos relevantes con los criterios actuales.</p>";
- document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos consultados del Agente Hidrometeorológico · "+new Date().toLocaleString("es-MX");
+ document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos del Modelo Hidrológico AMH-TAB · "+new Date().toLocaleString("es-MX");
  await renderForecast();
  }
 document.getElementById("showLevels").addEventListener("change",e=>e.target.checked?levelLayer.addTo(map):map.removeLayer(levelLayer));
