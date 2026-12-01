@@ -4,7 +4,8 @@
  * Usa las mismas lecturas de 24 h que las gotas del mapa (CONAGUA horario y boletín, OCFS, SIH, WeatherLink, INSIVUMEH).
  * Clases del modelo (ISO_V110y). Estaciones que reportan 0 todos los días (falta de dato) se excluyen (EXCLUIR_LLUVIA_V111bz). */
 (()=>{'use strict';
-const MARCO=[-94.4,16.6,-90.9,18.75],PASO=0.02,R=50,DMIN=2,FONDO=20;
+const MARCO=[-94.6,15.6,-89.2,18.9]   // 1-dic-2026: incluye el alto Usumacinta (Petén, Huehuetenango), como el modelo (V111ax)
+;const _m=0,PASO=0.02,R=50,DMIN=2,FONDO=20;
 // 29-nov-2026: desde 50 mm, mismos cortes y colores que las gotas y el pronóstico SMN (escala SMN); azules sólo por debajo de 50 mm
 // 30-nov-2026 (Gilberto: "siguen muy diferentes"): misma escala de colores CONAGUA que el modelo (V111bw), desde 1 mm, y opacidad como la del modelo.
 const CLASES=[[1,'#83d2f0'],[5,'#46bef0'],[10,'#00a0e6'],[15,'#bdf0e1'],[20,'#7de6c8'],[25,'#32dba0'],[30,'#00d28b'],[35,'#fff5c8'],[40,'#ffeb95'],[45,'#fed74b'],[50,'#ffc801'],[55,'#fbdcc8'],[60,'#fbbe91'],[65,'#f5a664'],[70,'#f08328'],[80,'#fabebe'],[90,'#f97d7d'],[100,'#f94b4a'],[200,'#e1131d'],[300,'#f978c8'],[400,'#fa1a97'],[500,'#c80f74']];
