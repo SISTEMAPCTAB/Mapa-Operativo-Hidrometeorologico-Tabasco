@@ -336,6 +336,8 @@ async function load(){
    fetchJSON(C.urls.levels),fetchJSON(C.urls.rainConagua),fetchJSON(C.urls.climaConagua),fetchJSON(C.urls.sihRain),fetchJSON(C.urls.weather),fetchJSON(C.urls.weatherExtra),
    fetchText(C.urls.fuente1),fetchJSON(C.urls.insivumehRain),fetchJSON(C.urls.insivumehLevels),fetchJSON(C.urls.publicSources),fetchJSON(C.urls.forecastMapping),Promise.resolve(forecastGeojson)
  ]);
+ // 30-nov-2026: WeatherLink nuevas en revisión (en_prueba) no entran al mapa hasta validarse
+ if(extra&&Array.isArray(extra.stations))extra.stations=extra.stations.filter(s=>!s.en_prueba);
  // 30-nov-2026: el contorno de subcuencas (estático) ya no detiene la carga del mapa: se pide una vez, en paralelo y con caché del navegador.
  if(!forecastGeojson&&!window.__geoSubcuencas){window.__geoSubcuencas=fetch(C.urls.forecastGeojson+"?v=2").then(r=>r.ok?r.json():null).catch(()=>null).then(g=>{if(g){forecastGeojson=g;try{renderForecast()}catch(e){}}else{window.__geoSubcuencas=null}})}
  // No borrar precipitaciones previamente dibujadas ante un fallo transitorio
