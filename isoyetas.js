@@ -6,14 +6,15 @@
 (()=>{'use strict';
 const MARCO=[-94.4,16.6,-90.9,18.75],PASO=0.02,R=50,DMIN=2,FONDO=20;
 // 29-nov-2026: desde 50 mm, mismos cortes y colores que las gotas y el pronóstico SMN (escala SMN); azules sólo por debajo de 50 mm
-const CLASES=[[1,'#e3f4fb'],[5,'#c6e9f7'],[20,'#6fc3ea'],[50.05,'#f2d600'],[75.05,'#f28c00'],[150.05,'#d62828'],[250.05,'#6a2ca0']];
-const ETIQ=['1–5','5–20','20–50','Muy fuerte 50.1–75','Intensa 75.1–150','Torrencial 150.1–250','Extraordinaria >250'];
+// 30-nov-2026 (Gilberto: "siguen muy diferentes"): misma escala de colores CONAGUA que el modelo (V111bw), desde 1 mm, y opacidad como la del modelo.
+const CLASES=[[1,'#83d2f0'],[5,'#46bef0'],[10,'#00a0e6'],[15,'#bdf0e1'],[20,'#7de6c8'],[25,'#32dba0'],[30,'#00d28b'],[35,'#fff5c8'],[40,'#ffeb95'],[45,'#fed74b'],[50,'#ffc801'],[55,'#fbdcc8'],[60,'#fbbe91'],[65,'#f5a664'],[70,'#f08328'],[80,'#fabebe'],[90,'#f97d7d'],[100,'#f94b4a'],[200,'#e1131d'],[300,'#f978c8'],[400,'#fa1a97'],[500,'#c80f74']];
+const ETIQ=CLASES.map(([u],i)=>CLASES[i+1]?u+'–'+CLASES[i+1][0]:'>'+u);
 const EXCLUIR=['mezcalapa','paredon','reforma','dos patrias','tapilula','comalcalco','dos montes','tres brazos','tepetitan','tenosique','blasillo','tulipan','playa de catazaja','paraiso','acala','igeofisica-m2','yaxha'];
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s*\([^)]*\)/g,'').trim();
 const km=(a,b,c,d)=>{const kx=111.32*Math.cos((a+c)/2*Math.PI/180);return Math.hypot((b-d)*kx,(a-c)*110.57)};
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const COL=CLASES.map(([u,c])=>[u,hex(c)]);
-let OP=.85,SUBC=false,capaSub=null;try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
+let OP=.9,SUBC=false,capaSub=null;try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
 let capa=null,firma='',activo=true,map=null,modo='h24',D08=[],d08hora=null;
 // Acumulado desde las 8:00 (29-nov-2026, Gilberto): WeatherLink (campo d08, cada 30 min) + reporte horario CONAGUA (lluvia_hoy_desde_08_mm,
 // 6:00-18:00) del ciclo vigente. Se recarga cada 15 min.
@@ -59,7 +60,7 @@ function pintar(){
  let pint=0;const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),img=g.createImageData(nx,ny);
  for(let i=0;i<ny;i++){const la=N-(i+.5)*PASO;for(let j=0;j<nx;j++){const lo=W+(j+.5)*PASO,v=valor(P,la,lo);
   if(v===null||v<CLASES[0][0])continue;let col=null;for(const [u,rgb] of COL)if(v>=u)col=rgb;if(!col)continue;
-  pint++;const k=4*(i*nx+j);img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=150}}
+  pint++;const k=4*(i*nx+j);img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=225}}
  g.putImageData(img,0,0);
  const nueva=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:OP,interactive:false,className:'isoyetas-capa'});
  nueva.addTo(map);if(capa)map.removeLayer(capa);capa=nueva;capa.bringToBack&&capa.bringToBack();
@@ -70,7 +71,7 @@ function leyenda(n,pint,mx){
  if(!el){const c=L.control({position:'bottomleft'});c.onAdd=()=>{const d=L.DomUtil.create('div','iso-leyenda');d.id='leyendaIsoyetas';L.DomEvent.disableClickPropagation(d);return d};c.addTo(map);el=document.getElementById('leyendaIsoyetas')}
  el.style.display=activo&&capa?'':'none';if(!capa)return;
  const hh=d08hora?new Date(d08hora).toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'}):'';
- el.innerHTML='<button type="button" class="ley-min" aria-label="Minimizar" title="Minimizar">–</button><b>Isoyetas · '+(modo==='d08'?'lluvia desde las 8:00'+(hh?' (corte '+hh+')':''):'lluvia 24 h')+' (mm)</b><div class="iso-modo" style="display:flex;gap:4px;margin:4px 0">'+[['h24','24 h anteriores'],['d08','Desde las 8:00']].map(([v,t])=>'<button type="button" data-iso="'+v+'" style="flex:1;padding:3px 6px;border-radius:4px;border:1px solid #2b6a8a;font:600 11px sans-serif;cursor:pointer;'+(modo===v?'background:#2b6a8a;color:#fff':'background:#fff;color:#2b6a8a')+'">'+t+'</button>').join('')+'</div><div class="iso-escala">'+CLASES.map(([u,c],i)=>'<span><i style="background:'+c+'"></i>'+ETIQ[i]+'</span>').join('')+
+ el.innerHTML='<button type="button" class="ley-min" aria-label="Minimizar" title="Minimizar">–</button><b>Isoyetas · '+(modo==='d08'?'lluvia desde las 8:00'+(hh?' (corte '+hh+')':''):'lluvia 24 h')+' (mm)</b><div class="iso-modo" style="display:flex;gap:4px;margin:4px 0">'+[['h24','24 h anteriores'],['d08','Desde las 8:00']].map(([v,t])=>'<button type="button" data-iso="'+v+'" style="flex:1;padding:3px 6px;border-radius:4px;border:1px solid #2b6a8a;font:600 11px sans-serif;cursor:pointer;'+(modo===v?'background:#2b6a8a;color:#fff':'background:#fff;color:#2b6a8a')+'">'+t+'</button>').join('')+'</div><div class="iso-escala">'+'<div style="display:flex;flex-wrap:wrap;gap:0;max-width:300px">'+CLASES.map(([u,c],i)=>'<span title="'+ETIQ[i]+' mm" style="display:flex;flex-direction:column;align-items:center;width:27px;font-size:9px;line-height:1.1"><i style="display:block;width:27px;height:10px;background:'+c+'"></i>'+(i%2===0||i<3?u:'&nbsp;')+'</span>').join('')+'</div>'+
   (pint===0?'<div class="iso-nada">Sin lluvia de 1 mm o más '+(modo==='d08'?'desde las 8:00':'en las últimas 24 h')+' (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><details class="iso-det"><summary>'+(n||'')+' estaciones · cómo se calcula</summary><small>Método del Modelo Hidrológico AMH-TAB: inverso de la distancia con fondo suave lejos de las estaciones. Desde 50 mm usa la escala de lluvia del SMN (la misma de las gotas). Aproximación: entre estaciones la lluvia real puede ser distinta.</small></details>';
 }
 /* Mapas base: Calles (OSM), Satelital (Esri), Relieve (OpenTopoMap), Híbrido (Esri + etiquetas) */
