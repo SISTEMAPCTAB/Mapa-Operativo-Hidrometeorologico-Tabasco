@@ -252,8 +252,8 @@ function levelSeverity(r,off){
  if(off&&finite(r.ultimo_nivel)){
    const n=+r.ultimo_nivel;
    if(finite(off.overflow)&&n>=off.overflow){sev=3;reasons.push("nivel ≥ NAME")}
-   else if(finite(off.critical)&&n>=off.critical){sev=Math.max(sev,2);reasons.push("nivel ≥ crítico")}
-   else if(finite(off.critical)&&(off.critical-n)<=0.50){sev=Math.max(sev,1);reasons.push("a ≤0.50 m del crítico")}
+   else if(finite(off.critical)&&n>=off.critical){sev=Math.max(sev,2);reasons.push("nivel ≥ NAMO")}
+   else if(finite(off.critical)&&(off.critical-n)<=0.50){sev=Math.max(sev,1);reasons.push("a ≤0.50 m del NAMO")}
  }
  const d24=finite(r.delta_24h)?+r.delta_24h:0,dre=finite(r.delta_reporte)?+r.delta_reporte:0;
  if(d24>=1||dre>=0.30){sev=Math.min(3,sev+1);reasons.push("ascenso rápido")}
@@ -291,7 +291,7 @@ function popupLevel(r,off,sev,rain){
  <b>Δ reporte anterior</b><span>${fmt(r.delta_reporte)} m · desde la lectura válida previa</span>
  <b>Δ24 h</b><span>${fmt(r.delta_24h)} m · respecto de 24 h atrás</span>
  <b>Diferencia al NAMO</b><span><strong>${esc(namoDistanceText(r.distancia_namo))}</strong></span>
- <b>NAMO (crítico)</b><span>${off?fmt(off.critical)+" m":"s/d"}</span>
+ <b>NAMO</b><span>${off?fmt(off.critical)+" m":"s/d"}</span>
  <b>NAME (máximo extraordinario)</b><span>${off?fmt(off.overflow)+" m":"s/d"}</span><b>Lluvia en estación</b><span>${rain?fmt(rain.mm,1)+" mm · "+esc(rain.source)+" · "+esc(rain.period):"s/d"}</span>
  <b>Alerta operativa</b><span><strong>${sev.level<0?"Sin dato":LEVEL_LABELS[sev.level]}</strong></span>
  <b>Razón</b><span>${esc(sev.reasons.join(" · ")||"seguimiento ordinario")}</span></div>`;
