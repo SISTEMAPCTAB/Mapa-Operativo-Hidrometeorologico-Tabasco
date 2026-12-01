@@ -258,7 +258,8 @@ function levelSeverity(r,off){
  const d24=finite(r.delta_24h)?+r.delta_24h:0,dre=finite(r.delta_reporte)?+r.delta_reporte:0;
  if(d24>=1||dre>=0.30){sev=Math.min(3,sev+1);reasons.push("ascenso rápido")}
  else if(d24>=0.50||dre>=0.15){sev=Math.max(sev,1);reasons.push("ascenso relevante")}
- if(/ascenso/i.test(r.tendencia||"")&&sev===0){sev=1;reasons.push("tendencia ascendente")}
+ // 1-dic-2026 (Gilberto: "verifica que los colores sean congruentes"): ya no se pinta amarillo sólo por la palabra "ascenso" del boletín
+ // (San Joaquín subió 0.11 m en 24 h a 2.09 m del NAMO y el último reporte bajaba). Amarillo = ascenso relevante o cerca del NAMO.
  return{level:sev,reasons};
 }
 function combined(levelSev,rainSev){

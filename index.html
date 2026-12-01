@@ -69,9 +69,9 @@
         <div class="map-overlay-sub"><span class="legend-triangle"></span><b>Triángulo = nivel de río</b></div>
         <div class="legend-grid">
           <span class="legend-triangle legend-sm" style="border-bottom-color:#2d8a57"></span><span>Verde · sin condición relevante</span>
-          <span class="legend-triangle legend-sm" style="border-bottom-color:#e0b400"></span><span>Amarillo · en ascenso o a ≤0.50 m del NAMO</span>
-          <span class="legend-triangle legend-sm" style="border-bottom-color:#e77922"></span><span>Naranja · nivel ≥ NAMO, o cerca del NAMO con ascenso rápido</span>
-          <span class="legend-triangle legend-sm" style="border-bottom-color:#c8343e"></span><span>Rojo · nivel ≥ NAME, o ≥ NAMO con ascenso rápido</span>
+          <span class="legend-triangle legend-sm" style="border-bottom-color:#e0b400"></span><span>Amarillo · a ≤0.50 m del NAMO, o subida relevante (≥0.50 m en 24 h o ≥0.15 m entre reportes)</span>
+          <span class="legend-triangle legend-sm" style="border-bottom-color:#e77922"></span><span>Naranja · nivel ≥ NAMO, o cerca del NAMO con subida rápida (≥1 m en 24 h o ≥0.30 m entre reportes)</span>
+          <span class="legend-triangle legend-sm" style="border-bottom-color:#c8343e"></span><span>Rojo · nivel ≥ NAME, o ≥ NAMO con subida rápida</span>
           <span class="legend-triangle legend-sm" style="border-bottom-color:#888"></span><span>Gris · sin dato actualizado</span>
         </div>
         <div class="map-overlay-note">Lluvia muy fuerte o mayor en la misma estación puede subir un color al nivel.</div>
@@ -96,7 +96,7 @@
     const status=document.getElementById('statusText');
     function loadApp(){
       const s=document.createElement('script');
-      s.src='app.js?v=66';
+      s.src='app.js?v=67';
       s.onerror=()=>{status.textContent='No fue posible cargar la aplicación del mapa.'};
       document.body.appendChild(s);
     }
