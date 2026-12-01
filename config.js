@@ -62,24 +62,26 @@ window.MAP_CONFIG={
     }
   },
   // Ubicaciones de referencia para el piloto. Se reemplazarán por coordenadas oficiales.
+  // 30-nov-2026: estaciones hidrométricas de CONAGUA con coordenadas del catálogo oficial del SIH (claves SAMTB, GONTB, OXOTB, TAPTB, TEATB,
+  // PUYTB, PICCP, PNVTB, GABTB, MACTB, SAACP, SPTTB, BDCTB, EMUTB, PLACP).
   stations:{
-    "Samaria":[18.05,-93.19],"González":[18.03,-92.99],"Oxolotán":[17.38,-92.75],
-    "Tapijulapa":[17.46,-92.78],"Teapa":[17.55,-92.95],"Puyacatengo":[17.55,-92.93],
-    "San Joaquín":[17.52,-93.12],"Pueblo Nuevo":[17.80,-92.88],"Gaviotas":[17.98,-92.92],
-    "Porvenir":[17.98,-92.91],"Macuspana":[17.76,-92.60],"Salto de Agua":[17.56,-92.33],
-    "San Pedro":[17.80,-91.53],"Boca del Cerro":[17.43,-91.49],
+    "Samaria":[17.996944,-93.275556],"González":[17.975,-93.0],"Oxolotán":[17.380556,-92.75],
+    "Tapijulapa":[17.456944,-92.778611],"Teapa":[17.566667,-92.966667],"Puyacatengo":[17.566667,-92.9375],
+    "San Joaquín":[17.511944,-93.113889],"Pueblo Nuevo":[17.854167,-92.879167],"Gaviotas":[17.966667,-92.916667],
+    "Porvenir":[17.98,-92.91],"Macuspana":[17.766667,-92.6],"Salto de Agua":[17.566667,-92.35],
+    "San Pedro":[17.791667,-91.158333],"Boca del Cerro":[17.433333,-91.483333],
     // Referencias de localidad agregadas 2026-10-16; NO coordenadas instrumentales. Sustituir al tener las oficiales.
-    "El Muelle":[17.9935,-92.9185], // Malecón de Villahermosa sobre el río Grijalva.
+    "El Muelle":[17.98,-92.916667], // Malecón de Villahermosa sobre el río Grijalva.
     "OBSERVATORIO DE VILLAHERMOSA":[17.9870,-92.9310], // Cabecera de Villahermosa.
     // Puntos de localidad únicamente; NO coordenadas instrumentales de CONAGUA.
     "HUIMANGUILLO (INIFAP)":[17.8292,-93.3917],
     "EMILIANO ZAPATA (CHABLE)":[17.744,-91.765],
     // Nombres del boletín diario (estaciones automáticas); mismas referencias de localidad, NO instrumentales.
     "EMILIANO ZAPATA CHABLÉ":[17.744,-91.765],"PTE TONALA":[18.205,-94.135],"PUENTE TONALÁ":[18.205,-94.135],
-    "PEÑITAS":[17.45,-93.46],"PLATANAR":[17.91,-93.24],"SAMARIA":[18.05,-93.19],
-    "MACUSPANA":[17.76,-92.60],"SALTO DE AGUA":[17.56,-92.33],"OXOLOTÁN":[17.38,-92.75],
-    "TAPIJULAPA":[17.46,-92.78],"TEAPA":[17.55,-92.95],"PUYACATENGO":[17.55,-92.93],
-    "SAN JOAQUÍN":[17.52,-93.12],"PUEBLO NUEVO":[17.80,-92.88],"BOCA DEL CERRO":[17.43,-91.49],
+    "PEÑITAS":[17.45,-93.46],"PLATANAR":[17.577778,-93.3875],"SAMARIA":[17.996944,-93.275556],
+    "MACUSPANA":[17.766667,-92.6],"SALTO DE AGUA":[17.566667,-92.35],"OXOLOTÁN":[17.380556,-92.75],
+    "TAPIJULAPA":[17.456944,-92.778611],"TEAPA":[17.566667,-92.966667],"PUYACATENGO":[17.566667,-92.9375],
+    "SAN JOAQUÍN":[17.511944,-93.113889],"PUEBLO NUEVO":[17.854167,-92.879167],"BOCA DEL CERRO":[17.433333,-91.483333],
     "JUÁREZ PCIVILCHIAPAS":[17.604444,-93.195833], // Referencia: cabecera Juárez; NO coordenada instrumental WeatherLink.
     "AMATÁN PCIVILCHIAPAS":[17.35,-92.82],"PICHUCALCO PCIVILCHIAPAS":[17.51,-93.12],
     "CHAPULTENANGO PCIVILCHIAPAS":[17.33,-93.13],
