@@ -1,9 +1,9 @@
 (()=>{"use strict";
 // Capa independiente BHG21: consulta FUENTE1 ya procesada por el Agente.
-// Punto cartográfico sobre el río Lacantún, NO ubicación instrumental BHG21.
+// 30-nov-2026: coordenadas oficiales del catálogo SIH-CONAGUA (LACCP, "Lacantún, Chis.", Ocosingo): 16.580833 N, -90.702222 O.
 // Referencia geográfica del río: 16.11041, -90.93975 (cuenca media).
 const SOURCE="/Agente-Hidrometeorologico-Cloud/data/latest/FUENTE1.txt";
-const REFERENCE=[16.11041,-90.93975];
+const REFERENCE=[16.580833,-90.702222];
 const $=id=>document.getElementById(id);
 const escapeHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):"s/d";
@@ -39,7 +39,7 @@ function popup(v){
  "<b>Lluvia reportada</b><span>"+fmt(v.rain,1)+" mm (periodo del boletín OCFS)</span>"+
  "<b>Fecha/hora del mensaje</b><span>"+escapeHTML(v.time)+"</span>"+
  "<b>Estado</b><span>"+(stale?"DATO ANTERIOR · no representa lectura actual":"Último boletín fuente disponible")+"</span>"+
- "<b>Ubicación</b><span>Referencia del río Lacantún en la cuenca media; NO son las coordenadas de la estación BHG21.</span>"+
+ "<b>Ubicación</b><span>Coordenadas oficiales del catálogo SIH-CONAGUA (clave LACCP): 16.5808 N, 90.7022 O.</span>"+
  "<b>Fuente</b><span>"+escapeHTML(v.source||"Boletín OCFS / FUENTE1")+"</span></div>";
 }
 async function refresh(){
@@ -50,7 +50,7 @@ async function refresh(){
   const d=parse(await r.text());
   layer.clearLayers();marker=null;
   if(!d)return;
-  marker=L.marker(REFERENCE,{icon:markerIcon(),title:"Lacantún · BHG21 (ubicación referencial)"}).bindPopup(popup(d)).addTo(layer);
+  marker=L.marker(REFERENCE,{icon:markerIcon(),title:"Lacantún · BHG21"}).bindPopup(popup(d)).addTo(layer);
  }catch(e){console.warn("Lacantún BHG21: dato no disponible; capa principal intacta.",e)}
 }
 function toggle(){
