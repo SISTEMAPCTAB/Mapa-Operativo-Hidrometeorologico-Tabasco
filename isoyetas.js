@@ -53,13 +53,20 @@ function valor(P,la,lo){
  for(const [p,d] of c){const w=1/Math.max(d,DMIN)**2;sw+=w;sv+=w*p.v}
  return sv/sw;
 }
+// 1-dic-2026 (Gilberto: "¿se van hasta el mar?"): máscara de tierra del modelo (INEGI CEM 3.0, 0.01°; lagunas encerradas cuentan como tierra).
+// El mar y las lagunas abiertas al mar no se colorean, como en el modelo. Fuera de la malla: al poniente de -94.4 es mar al norte de 18.15°;
+// al norte de 18.75° (entre -94.4 y -90.9) es mar; el resto (Campeche, Petén, Chiapas) es tierra.
+let MASK=null;fetch('data/tierra-mascara.json?v=1').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;const b=atob(m.bits_b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);m.u=u;MASK=m;firma='';pintar()}).catch(()=>{});
+function tierra(la,lo){if(!MASK)return true;const [W,S,E,N]=MASK.marco;
+ if(lo<W)return la<=18.15;if(la>N)return lo>E;if(lo>E||la<S)return true;
+ const i=Math.floor((N-la)/MASK.paso),j=Math.floor((lo-W)/MASK.paso);if(i<0||j<0||i>=MASK.ny||j>=MASK.nx)return true;const k=i*MASK.nx+j;return (MASK.u[k>>3]>>(7-(k&7)))&1}
 function pintar(){
  if(!map||!window.L)return;const P=puntos();
  activo=modo!=='off';const f=JSON.stringify(P.map(p=>[p.la,p.lo,p.v]))+modo;if(f===firma)return;firma=f;
  if(!activo||P.length<3){if(capa){map.removeLayer(capa);capa=null}leyenda();return}
  const [W,S,E,N]=MARCO,nx=Math.round((E-W)/PASO),ny=Math.round((N-S)/PASO);
  let pint=0;const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),img=g.createImageData(nx,ny);
- for(let i=0;i<ny;i++){const la=N-(i+.5)*PASO;for(let j=0;j<nx;j++){const lo=W+(j+.5)*PASO,v=valor(P,la,lo);
+ for(let i=0;i<ny;i++){const la=N-(i+.5)*PASO;for(let j=0;j<nx;j++){const lo=W+(j+.5)*PASO,v=tierra(la,lo)?valor(P,la,lo):null;
   if(v===null||v<CLASES[0][0])continue;let col=null;for(const [u,rgb] of COL)if(v>=u)col=rgb;if(!col)continue;
   pint++;const k=4*(i*nx+j);img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=225}}
  g.putImageData(img,0,0);
