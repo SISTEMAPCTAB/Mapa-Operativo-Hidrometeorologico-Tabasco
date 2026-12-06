@@ -523,7 +523,7 @@ async function load(){
  document.getElementById("alertsTable").innerHTML=filtered.length?
  `<table><thead><tr><th>Tipo</th><th>Estación</th><th>Condición</th><th>Dato relevante</th></tr></thead><tbody>${filtered.map(a=>`<tr><td>${esc(a.type)}</td><td><b>${esc(a.name)}</b>${a.river?`<br><small class="muted">Río: ${esc(a.river)}</small>`:""}</td><td>${esc(a.status)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</tbody></table>`:
  "<p>Sin datos relevantes con los criterios actuales.</p>";
- document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos del Modelo Hidrológico AMH-TAB · "+new Date().toLocaleString("es-MX");
+ document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos del Modelo Hidrológico AMH-TAB · niveles: "+(()=>{let u="";(Array.isArray(levels)?levels:[]).forEach(r=>{const v=r.ultima_actualizacion_real||r.fecha_hora||"";if(v>u)u=v});return u?u.slice(8,10)+"/"+u.slice(5,7)+" "+u.slice(11,16):"s/d"})()+" (última lectura real) · consultado "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
  await renderForecast();
  }
 document.getElementById("showLevels").addEventListener("change",e=>e.target.checked?levelLayer.addTo(map):map.removeLayer(levelLayer));
