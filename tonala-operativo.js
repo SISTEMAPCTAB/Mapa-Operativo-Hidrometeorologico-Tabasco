@@ -55,7 +55,7 @@ function draw(){
    else if(finite(row.delta_m)&&delta>=.15){severity=Math.max(1,severity);reason+="; ascenso ≥15 cm entre escalas"}
   }
   const icon=levelIcon(validity?severity:-1);
-  L.marker(info.at,{icon,title:row.name+" · nivel"})
+  L.marker(info.at,{icon,title:row.name+" · nivel"+(info.note?" (ubicación aproximada)":"")})
    .bindPopup('<div class="popup-title">'+esc(row.name)+' · '+esc(row.river)+'</div><div class="popup-grid"><b>Nivel</b><span>'+fmt(row.current_m)+' m</span><b>Escala anterior</b><span>'+fmt(row.previous_m)+' m</span><b>Δ informe</b><span>'+((delta>0)?"+":"")+fmt(row.delta_m)+' m</span><b>NAMO</b><span>'+fmt(row.namo_m)+' m</span><b>Distancia NAMO</b><span>'+fmt(row.below_namo_m)+' m abajo</span><b>Emisión oficial</b><span>'+esc(snapshot.date||"s/d")+'</span><b>Estado</b><span>'+esc(validity?reason:"Dato anterior; no genera alerta actual")+'</span></div><p>'+esc(info.note)+'</p>')
    .addTo(levelLayer);
  }

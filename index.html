@@ -96,14 +96,14 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
   </main>
 
   <script src="config.js?v=60"></script>
-  <script src="tonala-operativo.js?v=6" defer></script>
+  <script src="tonala-operativo.js?v=7" defer></script>
   <script src="lacantun-operativo.js?v=48" defer></script>
   <script>
   (function(){
     const status=document.getElementById('statusText');
     function loadApp(){
       const s=document.createElement('script');
-      s.src='app.js?v=70';
+      s.src='app.js?v=71';
       s.onerror=()=>{status.textContent='No fue posible cargar la aplicación del mapa.'};
       document.body.appendChild(s);
     }

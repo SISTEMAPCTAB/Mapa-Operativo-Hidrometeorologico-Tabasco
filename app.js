@@ -28,11 +28,18 @@ const levelLayer=L.layerGroup().addTo(map),rainLayer=L.layerGroup().addTo(map),u
          const el=other.getElement();
          if(!el)return;
          const b=el.getBoundingClientRect();
-         if(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)matches.push(other);
+         if(a.left-6<b.right&&a.right+6>b.left&&a.top-6<b.bottom&&a.bottom+6>b.top)matches.push(other);
        });
      }
      if(matches.length===1)return html;
-     return '<div class="popup-title">Observaciones coincidentes ('+matches.length+')</div>'+matches.map(m=>m._observationPopup).join('<hr style="margin:12px 0;border:0;border-top:1px solid #ccc">');
+     // 6-dic-2026 (auditoría H11, Gilberto: lista): con varios puntos encimados se muestra una lista para elegir la estación.
+     const box=document.createElement('div');
+     const lista=()=>{box.innerHTML='<div class="popup-title">'+matches.length+' puntos aquí · elige uno</div>';
+       matches.forEach(m=>{const bt=document.createElement('button');bt.type='button';bt.className='lista-coincidentes';
+         bt.textContent=((m.options&&m.options.title)||'Estación')+(levelLayer.hasLayer(m)?' · nivel':rainLayer.hasLayer(m)?' · lluvia':'');bt.style.cssText='display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border:1px solid #ccd;border-radius:6px;background:#f6f8fb;cursor:pointer;font:inherit';
+         bt.onclick=ev=>{ev.stopPropagation();box.innerHTML=m._observationPopup;const v=document.createElement('button');v.type='button';v.textContent='← volver a la lista';
+           v.style.cssText='margin-top:8px;padding:6px 10px;border:1px solid #ccd;border-radius:6px;background:#fff;cursor:pointer;font:inherit';v.onclick=e2=>{e2.stopPropagation();lista()};box.appendChild(v)};box.appendChild(bt)})};
+     lista();return box;
    },{maxHeight:320,maxWidth:320});
    return marker;
  }
