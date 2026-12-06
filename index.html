@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>
+/* 6-dic-2026 (auditoría H10): dentro del portal (mismo origen), el mapa pide niveles, FUENTE1 y WeatherLink a través de la lectura
+   compartida de la portada, para no bajarlos dos veces. Fuera del portal no cambia nada. */
+(function(){try{const P=window.parent;if(P===window||!P.fetch||P.location.origin!==location.origin)return;const F=window.fetch.bind(window),R=/data\/(niveles\/Ultimo_Corte\/ultimo_resumen\.json|latest\/FUENTE1\.txt|weatherlink\/latest\.json)(\?|$)/;
+window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R.test(u)&&(!o||!o.method||o.method==='GET'))return P.fetch(new URL(u,location.href).href,o)}catch(e){}return F(i,o)}}catch(e){}})();
+</script>
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1f4f8f">
