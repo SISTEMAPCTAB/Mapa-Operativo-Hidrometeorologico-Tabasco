@@ -419,13 +419,14 @@ async function load(){
  }
  for(const r of [...(weather?.stations||[]),...(extra?.stations||[])]){
    const mm=r.accumulations_mm?.["24"];
-   if(finite(mm))rains.push({name:r.nombre,source:"WeatherLink",mm:+mm,time:r.observed_utc,period:"24 h",location:r.ubicacion||"",latitude:r.latitude,longitude:r.longitude});
+   if(finite(mm))rains.push({name:r.nombre,source:"WeatherLink",mm:+mm,mm08:finite(r.accumulations_mm?.c08)?+r.accumulations_mm.c08:null,time:r.observed_utc,period:"24 h",location:r.ubicacion||"",latitude:r.latitude,longitude:r.longitude});
  }
  for(const r of insRain?.estaciones||[]){
    if(finite(r.precipitacion_24h_mm))rains.push({name:r.estacion,source:"INSIVUMEH",mm:+r.precipitacion_24h_mm,time:insRain.consultado_utc,period:"24 h",location:"Guatemala"});
  }
  const displayedRains=relevantRainInCycle(rains);
- try{window.LLUVIA_24H_MAPA=rains.map(r=>({nombre:r.name,fuente:r.source,mm:r.mm,p:rainCoord(r)})).filter(r=>r.p);window.dispatchEvent(new Event("lluvia-24h"))}catch(e){console.warn("isoyetas",e)}
+ // 7-dic-2026: las isoyetas de 24 h usan la MISMA ventana para todas las fuentes: el día 08-08 cerrado (como CONAGUA, SIH y el modelo, V111bw).
+ try{window.LLUVIA_24H_MAPA=rains.filter(r=>r.source!=="WeatherLink"||r.mm08!==null).map(r=>({nombre:r.name,fuente:r.source,mm:r.source==="WeatherLink"?r.mm08:r.mm,p:rainCoord(r)})).filter(r=>r.p);window.dispatchEvent(new Event("lluvia-24h"))}catch(e){console.warn("isoyetas",e)}
 
  levelLayer.clearLayers();rainLayer.clearLayers();upstreamLayer.clearLayers();forecastLayer.clearLayers();
  const alerts=[];let maxRain=null,maxLevel=-1,maxCombined=-1,shownRain=0,missingRainGeo=0;const levelCounts=[0,0,0,0];
