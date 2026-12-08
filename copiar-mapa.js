@@ -51,6 +51,8 @@
    return await blob(await H(st,{backgroundColor:'#fff',scale:2,logging:false,width:ancho+24,height:h+10,windowWidth:Math.max(innerWidth,ancho+40),windowHeight:Math.max(innerHeight,h+40)}))}
   finally{st.remove()}
  }
+ // Para la alerta de Telegram del VPS (8-dic-2026): devuelve el PNG como dataURL.
+ window.mapaComoPNG=async()=>{const b=await imagen();return await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})};
  function aviso(b,t){const o=b.textContent;b.textContent=t;b.disabled=true;setTimeout(()=>{b.textContent=o;b.disabled=false},2200)}
  async function copiar(b){b.textContent='Preparando…';const p=imagen();
   try{if(navigator.clipboard?.write&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);b.textContent='Copiar mapa como imagen';aviso(b,'Imagen copiada');return}throw 0}
