@@ -11,8 +11,20 @@
   n.style.cssText+=';position:static;max-height:none;overflow:visible;box-shadow:none;margin:0;transform:none;display:block';n.querySelectorAll('*').forEach(e=>e.style.fontFamily=F);return n}
  async function imagen(){
   const H=window.html2canvas;if(typeof H!=='function')throw new Error('sin html2canvas');
+  // Encuadre completo: todos los marcadores visibles (con margen para las etiquetas); al terminar se regresa la vista del usuario.
+  const M0=window.TONALA_MAP;let vista=null;
+  if(M0&&window.L){const pts=[];M0.eachLayer(l=>{if(l.getLatLng&&(l instanceof L.Marker||l instanceof L.CircleMarker))pts.push(l.getLatLng())});
+   if(pts.length>1){vista=[M0.getCenter(),M0.getZoom()];M0.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[24,24],paddingBottomRight:[70,24],animate:false});
+    await new Promise(ok=>setTimeout(ok,1800))}}
+  try{return await imagenVista()}finally{if(vista)M0.setView(vista[0],vista[1],{animate:false})}
+ }
+ async function imagenVista(){const H=window.html2canvas;
   const m=document.getElementById('map'),r=m.getBoundingClientRect();
   const cm=await H(m,{useCORS:true,backgroundColor:'#dfe7ee',scale:2,logging:false,width:r.width,height:r.height,
+    onclone:d=>{ // Leaflet coloca todo con translate3d; html2canvas lo desplaza al estar el mapa movido: se pasa a left/top.
+     d.querySelectorAll('#map [style*="translate3d"]').forEach(e=>{const s=e.style.transform,m=s.match(/translate3d\(\s*([-\d.]+)px,\s*([-\d.]+)px/);
+      if(!m||/scale\((?!1\))/.test(s))return;e.style.transform=s.replace(/translate3d\([^)]*\)/,'').replace(/scale\(1\)/,'').trim()||'none';
+      e.style.left=(parseFloat(e.style.left)||0)+ +m[1]+'px';e.style.top=(parseFloat(e.style.top)||0)+ +m[2]+'px'})},
     ignoreElements:e=>e.classList&&(e.classList.contains('leaflet-control-container')||e.classList.contains('map-overlay-legend'))||(e.tagName||'').toLowerCase()==='svg'&&!!e.closest('.leaflet-overlay-pane')});
   // html2canvas no dibuja la capa SVG de Leaflet (círculos de oleaje): se pintan aquí con su posición real en el mapa.
   try{const M=window.TONALA_MAP,g=cm.getContext('2d'),k=cm.width/r.width;
