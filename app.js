@@ -442,7 +442,7 @@ async function load(){
    }else{
      missingRainGeo++;
    }
-   alerts.push({type:"Lluvia",name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${rr.source} · ${rr.period}${rr.retained?" · REGISTRO CONSERVADO; no es lectura actual":""}`,priority:3+k.level});
+   alerts.push({type:"Lluvia",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${rr.source} · ${rr.period}${rr.retained?" · REGISTRO CONSERVADO; no es lectura actual":""}`,priority:3+k.level});
  }
  for(const r of Array.isArray(levels)?levels:[]){
    const p=coord(r.estacion);if(!p)continue;
@@ -522,7 +522,10 @@ async function load(){
    if(type.includes("insivumeh")||/el tigre|el porvenir|panzos|playa grande|cahabon|peten|chixoy|machaquila|urrutia|yaxha/.test(n))return rainFirst(a)?11:10;
    return 21;
  }
+ // 8-dic-2026 (Gilberto): la lluvia va primero y de mayor a menor (mm); los ríos después, en el orden por sistema de siempre.
  alerts.sort((a,b)=>{
+   const la=a.type==="Lluvia"&&Number.isFinite(a.mm),lb=b.type==="Lluvia"&&Number.isFinite(b.mm);
+   if(la||lb){if(la&&lb)return b.mm-a.mm||String(a.name).localeCompare(String(b.name),"es");return la?-1:1}
    const sa=systemRank(a),sb=systemRank(b);
    return sa-sb||(sa===4?usumacintaOrder(a)-usumacintaOrder(b):rainFirst(a)-rainFirst(b))||
      (b.priority||0)-(a.priority||0)||String(a.name).localeCompare(String(b.name),"es");
