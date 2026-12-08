@@ -13,7 +13,14 @@
   const H=window.html2canvas;if(typeof H!=='function')throw new Error('sin html2canvas');
   const m=document.getElementById('map'),r=m.getBoundingClientRect();
   const cm=await H(m,{useCORS:true,backgroundColor:'#dfe7ee',scale:2,logging:false,width:r.width,height:r.height,
-    ignoreElements:e=>e.classList&&(e.classList.contains('leaflet-control-container')||e.classList.contains('map-overlay-legend'))});
+    ignoreElements:e=>e.classList&&(e.classList.contains('leaflet-control-container')||e.classList.contains('map-overlay-legend'))||(e.tagName||'').toLowerCase()==='svg'&&!!e.closest('.leaflet-overlay-pane')});
+  // html2canvas no dibuja la capa SVG de Leaflet (círculos de oleaje): se pintan aquí con su posición real en el mapa.
+  try{const M=window.TONALA_MAP,g=cm.getContext('2d'),k=cm.width/r.width;
+   if(M&&window.L)M.eachLayer(l=>{if(!(l instanceof L.CircleMarker)||!l._map)return;const o=l.options,p=M.latLngToContainerPoint(l.getLatLng());
+    g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.arc(p.x*k,p.y*k,(l._radius||o.radius||8)*k,0,2*Math.PI);
+    if(o.fill!==false){g.globalAlpha=o.fillOpacity??.2;g.fillStyle=o.fillColor||o.color;g.fill()}
+    if(o.stroke!==false){g.globalAlpha=o.opacity??1;g.strokeStyle=o.color;g.lineWidth=(o.weight||3)*k;if(o.dashArray)g.setLineDash(String(o.dashArray).split(/[ ,]+/).map(x=>x*k));g.stroke()}
+    g.restore()})}catch(e){console.warn('círculos',e)}
   const ancho=Math.max(Math.round(r.width),560);
   const st=document.createElement('div');st.style.cssText='position:absolute;left:0;top:0;z-index:-99999;background:#fff;padding:12px;width:'+ancho+'px;font-family:'+F+';color:#173a66';
   const corte=(document.getElementById('statusText')?.textContent||'').trim();
