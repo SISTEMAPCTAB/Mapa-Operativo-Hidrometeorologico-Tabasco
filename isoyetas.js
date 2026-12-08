@@ -103,10 +103,10 @@ function leyenda(n,pint,mx){
 /* Mapas base: Calles (OSM), Satelital (Esri), Relieve (OpenTopoMap), Híbrido (Esri + etiquetas) */
 const BASES={
  calles:{t:'Calles',d:'Vista general',mk:()=>null},
- satelital:{t:'Satelital',d:'Imagen aérea',mk:()=>[L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imágenes &copy; Esri'})]},
- relieve:{t:'Relieve',d:'Topografía',mk:()=>[L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenTopoMap (CC-BY-SA)'})]},
- hibrido:{t:'Híbrido',d:'Satelital con nombres',mk:()=>[L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imágenes &copy; Esri'}),
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18})]}};
+ satelital:{t:'Satelital',d:'Imagen aérea',mk:()=>[L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,crossOrigin:true,attribution:'Imágenes &copy; Esri'})]},
+ relieve:{t:'Relieve',d:'Topografía',mk:()=>[L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,crossOrigin:true,attribution:'&copy; OpenTopoMap (CC-BY-SA)'})]},
+ hibrido:{t:'Híbrido',d:'Satelital con nombres',mk:()=>[L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,crossOrigin:true,attribution:'Imágenes &copy; Esri'}),
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,crossOrigin:true})]}};
 let baseActual='calles',capasBase=[];
 function osm(){let o=null;map.eachLayer(l=>{if(l instanceof L.TileLayer&&/openstreetmap/.test(l._url||''))o=l});return o}
 function ponerBase(k){
