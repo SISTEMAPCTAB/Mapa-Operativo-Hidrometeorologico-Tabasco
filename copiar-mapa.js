@@ -61,6 +61,9 @@
  function poner(){const m=document.getElementById('map');if(!m||document.getElementById('copiarMapa'))return;
   const b=document.createElement('button');b.type='button';b.id='copiarMapa';b.textContent='Copiar mapa como imagen';
   b.style.cssText='margin:0 0 8px;padding:6px 12px;border-radius:8px;border:1px solid #2b6a8a;background:#fff;color:#2b6a8a;font:600 13px sans-serif;cursor:pointer';
-  b.addEventListener('click',()=>copiar(b));m.parentNode.insertBefore(b,m)}
+  b.addEventListener('click',()=>copiar(b));m.parentNode.insertBefore(b,m);
+  // 9-dic-2026: liga al canal de alertas de Telegram junto al botón
+  const tg=document.createElement('a');tg.href='https://t.me/+Q0RxPQyRQ0BjNzEx';tg.target='_blank';tg.rel='noopener';tg.textContent='📲 Alertas en Telegram';
+  tg.style.cssText='display:inline-block;margin:0 0 8px 8px;padding:6px 12px;border-radius:8px;background:#229ED9;color:#fff;font:600 13px sans-serif;text-decoration:none';b.insertAdjacentElement('afterend',tg)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',poner);else poner();
 })();
