@@ -435,6 +435,17 @@ async function load(){
  for(const r of insRain?.estaciones||[]){
    if(finite(r.precipitacion_24h_mm))rains.push({name:r.estacion,source:"INSIVUMEH",mm:+r.precipitacion_24h_mm,time:insRain.consultado_utc,period:"24 h del boletín INSIVUMEH (consultado "+fhV(new Date(insRain.consultado_utc))+")",location:"Guatemala"});
  }
+ // 9-dic-2026 (Gilberto): la misma estación llega por dos vías (boletín y reporte horario) con nombre distinto: "EMILIANO ZAPATA (CHABLE)" y
+ // "EMILIANO ZAPATA CHABLÉ", "TAPIJULAPA" y "Tapijulapa Tacotalpa". Se juntan si las palabras de un nombre están todas en el otro (sin acentos ni
+ // paréntesis) y el dato es el mismo (±0.5 mm) o están a menos de 3 km. Se queda la del boletín (día 08:00-08:00) o la de mayor lluvia.
+ {const tok=n=>new Set(String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1));
+  const sub=(a,b)=>[...a].every(w=>b.has(w));const km=(p,q)=>p&&q?Math.hypot((p[0]-q[0])*111,(p[1]-q[1])*106):1e9;
+  const pref=r=>/boletín/.test(r.source)?2:/SIH/.test(r.source)?1:0;const fuera=new Set();
+  for(let i=0;i<rains.length;i++)for(let j=i+1;j<rains.length;j++){if(fuera.has(i)||fuera.has(j))continue;const A=rains[i],B=rains[j];
+   if(A.source==="WeatherLink"&&B.source==="WeatherLink")continue;const ta=tok(A.name),tb=tok(B.name);if(!ta.size||!tb.size||!(sub(ta,tb)||sub(tb,ta)))continue;
+   if(!(Math.abs(A.mm-B.mm)<=0.5||km(rainCoord(A),rainCoord(B))<3))continue;
+   const quita=pref(A)!==pref(B)?(pref(A)>pref(B)?j:i):(A.mm>=B.mm?j:i);fuera.add(quita)}
+  if(fuera.size){const q=rains.filter((_,i)=>!fuera.has(i));rains.length=0;rains.push(...q)}}
  const displayedRains=relevantRainInCycle(rains);
  // 7-dic-2026: las isoyetas de 24 h usan la MISMA ventana para todas las fuentes: el día 08-08 cerrado (como CONAGUA, SIH y el modelo, V111bw).
  try{window.LLUVIA_24H_MAPA=rains.filter(r=>r.source!=="WeatherLink"||r.mm08!==null).map(r=>({nombre:r.name,fuente:r.source,mm:r.source==="WeatherLink"?r.mm08:r.mm,p:rainCoord(r)})).filter(r=>r.p);window.dispatchEvent(new Event("lluvia-24h"))}catch(e){console.warn("isoyetas",e)}
