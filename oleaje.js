@@ -1,4 +1,4 @@
-/* Oleaje en el Mapa operativo (29-nov-2026). Lee data/oleaje/latest.json y referencias.json del Agente (NOAA WAVEWATCH III, ERDDAP,
+/* Oleaje en el Mapa situacional (29-nov-2026). Lee data/oleaje/latest.json y referencias.json del Agente (NOAA WAVEWATCH III, ERDDAP,
  * cada 6 h), igual que el modelo (V111bq/V111fa): por tramo de costa, altura significante (Hs) máxima de las próximas 72 h comparada con
  * el Frente Frío No. 2 (IPCET, 19-oct-2026): ≥ 100 % del FF2 rojo, ≥ 75 % naranja, menos gris. Celda de 0.5°: aviso regional. */
 (()=>{'use strict';

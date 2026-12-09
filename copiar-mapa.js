@@ -36,7 +36,7 @@
   const ancho=Math.max(Math.round(r.width),560);
   const st=document.createElement('div');st.style.cssText='position:absolute;left:0;top:0;z-index:-99999;background:#fff;padding:12px;width:'+ancho+'px;font-family:'+F+';color:#173a66';
   const corte=(document.getElementById('statusText')?.textContent||'').trim();
-  st.innerHTML='<div style="font-size:18px;font-weight:700;margin-bottom:8px">Mapa operativo hidrometeorológico · Tabasco</div>';
+  st.innerHTML='<div style="font-size:18px;font-weight:700;margin-bottom:8px">Mapa situacional hidrometeorológico · Tabasco</div>';
   const im=new Image();im.src=cm.toDataURL('image/png');im.style.cssText='display:block;width:100%;border:1px solid #c9d3dc;border-radius:6px';st.appendChild(im);
   const fila=document.createElement('div');fila.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-start;font-size:13px';
   const iso=document.getElementById('leyendaIsoyetas');

@@ -18,7 +18,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
   <link rel="manifest" href="manifest.webmanifest?v=2">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=2">
-  <title>Mapa Operativo Hidrometeorológico · Tabasco</title>
+  <title>Mapa Situacional Hidrometeorológico · Tabasco</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css?v=52">
@@ -27,7 +27,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
   <header class="topbar">
     <div class="tb-izq">
       <div class="eyebrow">MODELO HIDROLÓGICO AMH-TAB · AMH SECCIÓN TABASCO</div>
-      <h1>Mapa Operativo Hidrometeorológico</h1>
+      <h1>Mapa Situacional Hidrometeorológico</h1>
     </div>
     <div class="tb-der">
       <div id="statusText" class="muted">Cargando datos del Modelo Hidrológico AMH-TAB…</div>
@@ -36,7 +36,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
   </header>
 
   <main>
-    <section class="summary" aria-label="Resumen operativo">
+    <section class="summary" aria-label="Datos hidrometeorológicos">
       <div class="card"><span>Lluvia</span><b id="rainAlert">—</b><small id="rainDetail">Sin evaluar</small></div>
       <div class="card"><span>Niveles</span><b id="levelAlert">—</b><small id="levelDetail">Sin evaluar</small></div>
       <div class="card"><span>Alerta compuesta</span><b id="combinedAlert">—</b><small id="combinedDetail">Piloto preventivo</small></div>
@@ -62,7 +62,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
     </section>
 
     <div class="map-wrap">
-      <div id="map" role="application" aria-label="Mapa operativo"></div>
+      <div id="map" role="application" aria-label="Mapa situacional"></div>
       <aside id="forecastSummary" class="forecast-summary" aria-label="Resumen del pronóstico SMN"></aside>
       <aside class="map-overlay-legend" aria-label="Simbología del mapa">
         <div class="map-overlay-title">Simbología</div>
@@ -98,7 +98,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
   <script src="config.js?v=60"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="copiar-tabla.js?v=4" defer></script>
-  <script src="copiar-mapa.js?v=5" defer></script>
+  <script src="copiar-mapa.js?v=6" defer></script>
   <script src="tonala-operativo.js?v=7" defer></script>
   <script src="lacantun-operativo.js?v=48" defer></script>
   <script>
@@ -132,5 +132,5 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
       });
     }
   </script>
-<script src="./isoyetas.js?v=18" defer></script><script src="./isotermas.js?v=7" defer></script><script src="./superficie.js?v=3" defer></script><script src="./oleaje.js?v=4" defer></script><script src="./diseno.js?v=20261127-5" defer></script></body>
+<script src="./isoyetas.js?v=18" defer></script><script src="./isotermas.js?v=7" defer></script><script src="./superficie.js?v=3" defer></script><script src="./oleaje.js?v=4" defer></script><script src="./diseno.js?v=20261208-5" defer></script></body>
 </html>
