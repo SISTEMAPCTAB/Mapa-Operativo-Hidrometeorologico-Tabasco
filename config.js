@@ -65,6 +65,12 @@ window.MAP_CONFIG={
   // 30-nov-2026: estaciones hidrométricas de CONAGUA con coordenadas del catálogo oficial del SIH (claves SAMTB, GONTB, OXOTB, TAPTB, TEATB,
   // PUYTB, PICCP, PNVTB, GABTB, MACTB, SAACP, SPTTB, BDCTB, EMUTB, PLACP).
   stations:{
+    // 8-dic-2026: lluvia del reporte horario y del boletín OCFS que no tenía coordenadas ("sin georreferencia"). Catálogo SIH-CONAGUA
+    // (Chapultenango C07032, Sayula SAYCP, Peñitas PNTCP, Juan de Grijalva JDGCP, San Pedro SPTTB), Tapijulapa TAPTB y Río de Janeiro por la
+    // localidad INEGI 070680052 (Pichucalco, Chis.; aproximada).
+    "CHAPULTENANGO":[17.333333,-93.1],"RIO DE JANEIRO":[17.49428,-93.10461],"Sayula Ostuacán":[17.425,-93.383333],
+    "C.H. Peñitas Ostuacán":[17.445,-93.457778],"Juan de Grijalva Ostuacán":[17.364167,-93.381389],"San Pedro Balancán":[17.791667,-91.158333],
+    "Tapijulapa Tacotalpa":[17.457,-92.779],
     "Samaria":[17.996944,-93.275556],"González":[17.975,-93.0],"Oxolotán":[17.380556,-92.75],
     "Tapijulapa":[17.456944,-92.778611],"Teapa":[17.566667,-92.966667],"Puyacatengo":[17.566667,-92.9375],
     "San Joaquín":[17.511944,-93.113889],"Pueblo Nuevo":[17.854167,-92.879167],"Gaviotas":[17.966667,-92.916667],
