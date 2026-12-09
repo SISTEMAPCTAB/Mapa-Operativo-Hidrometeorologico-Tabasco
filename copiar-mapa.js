@@ -13,9 +13,10 @@
   const H=window.html2canvas;if(typeof H!=='function')throw new Error('sin html2canvas');
   // Encuadre completo: todos los marcadores visibles (con margen para las etiquetas); al terminar se regresa la vista del usuario.
   const M0=window.TONALA_MAP;let vista=null;
-  if(M0&&window.L){const pts=[];M0.eachLayer(l=>{if(l.getLatLng&&(l instanceof L.Marker||l instanceof L.CircleMarker))pts.push(l.getLatLng())});
-   if(pts.length>1){vista=[M0.getCenter(),M0.getZoom()];M0.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[24,24],paddingBottomRight:[70,24],animate:false});
-    await new Promise(ok=>setTimeout(ok,1800))}}
+  // 9-dic-2026: encuadre FIJO del área de interés (Tabasco, bajo Tonalá, norte de Chiapas y Usumacinta hasta Boca del Cerro). Antes se ajustaba a los
+  // marcadores visibles y, con los niveles apagados, quedaba sólo Guatemala. Siempre la misma vista = imágenes comparables día con día.
+  if(M0&&window.L){vista=[M0.getCenter(),M0.getZoom()];M0.fitBounds([[17.05,-94.25],[18.70,-90.95]],{padding:[8,8],animate:false});
+   await new Promise(ok=>setTimeout(ok,2200))}
   try{return await imagenVista()}finally{if(vista)M0.setView(vista[0],vista[1],{animate:false})}
  }
  async function imagenVista(){const H=window.html2canvas;
