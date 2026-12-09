@@ -424,7 +424,11 @@ async function load(){
    rains.push({name,source:"SIH-CONAGUA",mm,time:sihRain.fecha_fuente,period:ventanaDia(sihRain.fecha_fuente),location:"Tabasco"});
    occupied.add(key);
  }
+ // 9-dic-2026 (Gilberto): WeatherLink con acumulado CONGELADO (mismo valor en 24, 48 y 72 h y 0 mm en 6 h; p. ej. San Cayetano Consola 51.3 mm)
+ // no se muestra ni entra a isoyetas: es un contador detenido, no lluvia. Mismo criterio que la alerta de Telegram.
+ window.wlCongelada=r=>{const a=r?.accumulations_mm||{};const v=Number(a["24"]);return finite(a["24"])&&v>=25&&Number(a["6"])===0&&Number(a["48"])===v&&Number(a["72"]??v)===v};
  for(const r of [...(weather?.stations||[]),...(extra?.stations||[])]){
+   if(window.wlCongelada(r))continue;
    const mm=r.accumulations_mm?.["24"];
    if(finite(mm))rains.push({name:r.nombre,source:"WeatherLink",mm:+mm,mm08:finite(r.accumulations_mm?.c08)?+r.accumulations_mm.c08:null,time:r.observed_utc,period:ventanaMovil(r.observed_utc),location:r.ubicacion||"",latitude:r.latitude,longitude:r.longitude});
  }

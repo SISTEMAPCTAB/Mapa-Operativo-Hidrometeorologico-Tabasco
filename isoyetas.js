@@ -24,7 +24,7 @@ function inicioCiclo(){const ahora=new Date(),mx=new Date(ahora.getTime()-6*3600
 async function cargarD08(){
  const U=window.MAP_CONFIG?.urls||{},J=u=>u?fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):null;
  const [w,x,c]=await Promise.all([J(U.weather),J(U.weatherExtra),J(U.rainConagua)]);const ini=inicioCiclo(),P=[];let ult=0;
- for(const r of [...(w?.stations||[]),...(x?.stations||[])]){if(r.en_prueba)continue;const v=r.accumulations_mm?.d08,age=Number(r.age_seconds);
+ for(const r of [...(w?.stations||[]),...(x?.stations||[])]){if(r.en_prueba||(window.wlCongelada&&window.wlCongelada(r)))continue;const v=r.accumulations_mm?.d08,age=Number(r.age_seconds);
   if(Number.isFinite(+v)&&Number.isFinite(+r.latitude)&&!(age>7200)){P.push({nombre:r.nombre,mm:+v,p:[+r.latitude,+r.longitude]});const t=Date.parse(r.observed_utc||'');if(t>ult)ult=t}}
  const est=window.MAP_CONFIG?.stations||{};
  for(const r of Array.isArray(c)?c:[]){const t=Date.parse(r.fecha_hora||'');if(!(t>=ini.getTime())||r.estado_hoy!=='observado'||!Number.isFinite(+r.lluvia_hoy_desde_08_mm))continue;
