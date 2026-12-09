@@ -14,7 +14,14 @@ map.getPane("forecastPane").style.zIndex=450;
 map.getPane("forecastPane").style.pointerEvents="auto";
 const levelLayer=L.layerGroup().addTo(map),rainLayer=L.layerGroup().addTo(map),upstreamLayer=L.layerGroup().addTo(map),forecastLayer=L.layerGroup().addTo(map);
  // Combine only visible, visually overlapping observation markers at the current zoom.
- function bindObservationPopup(marker,html){
+ // 8-dic-2026 (Gilberto): "que se entienda en qué periodo de 24 horas se midió": cada lluvia lleva su ventana con fecha y hora.
+const MESES_V=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function fhV(d){const x=new Date(d.toLocaleString("en-US",{timeZone:"America/Mexico_City"}));return `${x.getDate()} ${MESES_V[x.getMonth()]} ${String(x.getHours()).padStart(2,"0")}:${String(x.getMinutes()).padStart(2,"0")}`}
+function ventanaMovil(t){const e=new Date(t);if(isNaN(e))return "24 h";return `24 h: de ${fhV(new Date(e-864e5))} a ${fhV(e)}`}
+function ventanaDia(t){let s=String(t||"");if(/^\d{4}-\d{2}-\d{2}$/.test(s))s+="T08:00:00-06:00";const e=new Date(s);if(isNaN(e))return "24 h (08:00 a 08:00)";
+ const x=new Date(e.toLocaleString("en-US",{timeZone:"America/Mexico_City"}));const fin=new Date(x.getFullYear(),x.getMonth(),x.getDate());const ini=new Date(fin-864e5);
+ const f=d=>`${d.getDate()} ${MESES_V[d.getMonth()]}`;return `de las 08:00 del ${f(ini)} a las 08:00 del ${f(fin)}`}
+function bindObservationPopup(marker,html){
    marker._observationPopup=html;
    marker.bindPopup(function(){
      const origin=marker.getElement();
@@ -368,7 +375,7 @@ async function load(){
    // Un reporte horario de un ciclo 08:00–08:00 anterior (p. ej. el de 18:00 de ayer,
    // antes de que llegue el de hoy) NO debe bloquear al boletín vigente de la misma estación.
    if(cycle08(r.fecha_hora)===currentCycle)seenConagua.add(key);else staleHourly.add(key);
-   rains.push({name:r.estacion,source:"CONAGUA · reporte horario",mm:+r.lluvia_24h_precedentes_mm,time:r.fecha_hora,period:"24 h precedentes",location:(C.hourlyChiapasStations||[]).some(x=>norm(x)===key)?"Chiapas":"Tabasco"});
+   rains.push({name:r.estacion,source:"CONAGUA · reporte horario",mm:+r.lluvia_24h_precedentes_mm,time:r.fecha_hora,period:ventanaMovil(r.fecha_hora),location:(C.hourlyChiapasStations||[]).some(x=>norm(x)===key)?"Chiapas":"Tabasco"});
  }
  const replaceStaleHourly=key=>{
    if(!staleHourly.has(key))return;
@@ -390,7 +397,7 @@ async function load(){
      rains.splice(rains.indexOf(previous),1);
    }
    replaceStaleHourly(key);seenConagua.add(key);
-   rains.push({name:r.estacion,source:"CONAGUA Tabasco · boletín",mm:+r.lluvia_24h_mm,time:r.fecha_hora_mensaje,period:"24 h del boletín",location:"Tabasco"});
+   rains.push({name:r.estacion,source:"CONAGUA Tabasco · boletín",mm:+r.lluvia_24h_mm,time:r.fecha_hora_mensaje,period:ventanaDia(r.fecha_hora_mensaje),location:"Tabasco"});
  }
  // Boletín OCFS Frontera Sur (FUENTE1): sólo estaciones no representadas ya por CONAGUA vigente.
  // Las claves AFT (Tabasco) se traducen al nombre de estación usado en el mapa para georreferenciar
@@ -404,7 +411,7 @@ async function load(){
    const key=norm(name);
    if(!name||seenConagua.has(key))continue;
    replaceStaleHourly(key);seenConagua.add(key);
-   rains.push({name,source:"CONAGUA OCFS Frontera Sur · boletín",mm:+r.lluvia_24h_mm,time:r.fecha_hora_mensaje,period:"24 h del boletín",location:/^AFT/i.test(r.codigo||"")?"Tabasco":"Chiapas"});
+   rains.push({name,source:"CONAGUA OCFS Frontera Sur · boletín",mm:+r.lluvia_24h_mm,time:r.fecha_hora_mensaje,period:ventanaDia(r.fecha_hora_mensaje),location:/^AFT/i.test(r.codigo||"")?"Tabasco":"Chiapas"});
  }
  // SIH independiente: sólo estaciones no representadas por CONAGUA actual.
  const occupied=new Set(rains.filter(x=>/CONAGUA/.test(x.source)).map(x=>norm(x.name).replace(/\s*\([^)]*\)/g,"")));
@@ -414,15 +421,15 @@ async function load(){
    const name=String(r.estacion||"").replace(/,\s*Tab\..*$/i,"").trim();
    const key=norm(name);
    if(!name||occupied.has(key))continue;
-   rains.push({name,source:"SIH-CONAGUA",mm,time:sihRain.fecha_fuente,period:sihRain.periodo_fuente||"24 h · fecha SIH",location:"Tabasco"});
+   rains.push({name,source:"SIH-CONAGUA",mm,time:sihRain.fecha_fuente,period:ventanaDia(sihRain.fecha_fuente),location:"Tabasco"});
    occupied.add(key);
  }
  for(const r of [...(weather?.stations||[]),...(extra?.stations||[])]){
    const mm=r.accumulations_mm?.["24"];
-   if(finite(mm))rains.push({name:r.nombre,source:"WeatherLink",mm:+mm,mm08:finite(r.accumulations_mm?.c08)?+r.accumulations_mm.c08:null,time:r.observed_utc,period:"24 h",location:r.ubicacion||"",latitude:r.latitude,longitude:r.longitude});
+   if(finite(mm))rains.push({name:r.nombre,source:"WeatherLink",mm:+mm,mm08:finite(r.accumulations_mm?.c08)?+r.accumulations_mm.c08:null,time:r.observed_utc,period:ventanaMovil(r.observed_utc),location:r.ubicacion||"",latitude:r.latitude,longitude:r.longitude});
  }
  for(const r of insRain?.estaciones||[]){
-   if(finite(r.precipitacion_24h_mm))rains.push({name:r.estacion,source:"INSIVUMEH",mm:+r.precipitacion_24h_mm,time:insRain.consultado_utc,period:"24 h",location:"Guatemala"});
+   if(finite(r.precipitacion_24h_mm))rains.push({name:r.estacion,source:"INSIVUMEH",mm:+r.precipitacion_24h_mm,time:insRain.consultado_utc,period:"24 h del boletín INSIVUMEH (consultado "+fhV(new Date(insRain.consultado_utc))+")",location:"Guatemala"});
  }
  const displayedRains=relevantRainInCycle(rains);
  // 7-dic-2026: las isoyetas de 24 h usan la MISMA ventana para todas las fuentes: el día 08-08 cerrado (como CONAGUA, SIH y el modelo, V111bw).
