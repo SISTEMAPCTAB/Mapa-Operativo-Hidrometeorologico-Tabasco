@@ -1,4 +1,4 @@
-/* 8-dic-2026 (Gilberto): "que este cuadro tenga la opción de copiar como imagen". Botón sobre "Datos relevantes o de preocupación":
+/* 8-dic-2026 (Gilberto): "que este cuadro tenga la opción de copiar como imagen". Botón sobre "Datos relevantes":
    copia al portapapeles un PNG con el título, la tabla, la hora del corte y la fuente; si el navegador no deja copiar imágenes
    (algunos celulares), descarga el PNG. Mismo método que las tablas del portal (html2canvas, fuente que existe igual en pantalla y lienzo). */
 (function(){
@@ -10,7 +10,7 @@
   const tabla=sec.querySelector('#alertsTable');const ancho=Math.ceil(Math.max(tabla.scrollWidth,tabla.getBoundingClientRect().width,520))+24;
   const st=document.createElement('div');st.style.cssText='position:absolute;left:0;top:0;z-index:-99999;pointer-events:none;background:#fff;padding:14px 12px;width:'+ancho+'px;font-family:'+FUENTE+';color:#173a66';
   const corte=(document.getElementById('statusText')?.textContent||document.querySelector('.update-note')?.textContent||'').trim();
-  st.innerHTML='<div style="font-size:18px;font-weight:700;margin-bottom:6px"><b>Datos relevantes o de preocupación</b></div>';
+  st.innerHTML='<div style="font-size:18px;font-weight:700;margin-bottom:6px"><b>Datos relevantes</b></div>';
   const t=tabla.cloneNode(true);t.removeAttribute('id');t.className='';t.style.cssText='max-width:none;max-height:none;overflow:visible;height:auto';t.querySelectorAll('*').forEach(e=>{e.style.fontFamily=FUENTE});st.appendChild(t);
   const pie=document.createElement('div');pie.style.cssText='margin-top:8px;font:11px '+FUENTE+';color:#5e646a';
   pie.textContent=(corte||'Modelo Hidrológico AMH-TAB')+' · modhidrologicotabrsamh.tech';st.appendChild(pie);
