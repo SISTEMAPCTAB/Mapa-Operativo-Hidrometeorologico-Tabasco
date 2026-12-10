@@ -1,6 +1,6 @@
 /* Oleaje en el Mapa situacional (29-nov-2026). Lee data/oleaje/latest.json y referencias.json del Agente (NOAA WAVEWATCH III, ERDDAP,
  * cada 6 h), igual que el modelo (V111bq/V111fa): por tramo de costa, altura significante (Hs) máxima de las próximas 72 h comparada con
- * el Frente Frío No. 2 (IPCET, 19-oct-2026): ≥ 100 % del FF2 rojo, ≥ 75 % naranja, menos gris. Celda de 0.5°: aviso regional. */
+ * el Frente Frío No. 2 (IPCET, 19-oct-2026): ≥ 100 % del FF2 o Hs ≥ 3.0 m rojo, ≥ 75 % o Hs ≥ 2.5 m naranja (10-dic-2026), menos gris. Celda de 0.5°: aviso regional. */
 (()=>{'use strict';
 const BASE=(window.MAP_CONFIG?.sourceBase||'/Agente-Hidrometeorologico-Cloud')+'/data/oleaje/';
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -34,7 +34,9 @@ function pintar(){if(!map||!window.L)return;if(capa){map.removeLayer(capa);capa=
   const mxT=ser.length?ser.reduce((a,b)=>b[1]>a[1]?b:a):null,mx=p.max72;
   const qn=(mx&&rf)?mx.Hs/rf.Hs_max:NaN,qT=(mxT&&rf)?mxT[1]/rf.Hs_max:NaN,lejos=mxT&&Date.parse(mxT[0])>ahora+72*3600e3&&(qT>=0.75)&&!(qn>=qT-0.01);
   const q=lejos?qT:qn;
-  const col=q>=1?'#c00000':q>=0.75?'#ff9500':'#607d8b',txt=q>=1?'como el FF2 o más':q>=0.75?'cerca del FF2 ('+Math.round(100*q)+' %)':Number.isFinite(q)?Math.round(100*q)+' % del FF2':'';
+  // 10-dic-2026 (Gilberto): además del criterio relativo al FF2, uno absoluto: Hs >= 3.0 m rojo y >= 2.5 m naranja en cualquier tramo.
+  const hs=lejos?(mxT?mxT[1]:NaN):(mx?mx.Hs:NaN),abs=hs>=3?2:hs>=2.5?1:0,nivel=Math.max(q>=1?2:q>=0.75?1:0,abs);
+  const col=nivel===2?'#c00000':nivel===1?'#ff9500':'#607d8b',txt=(abs&&!(q>=0.75)?'oleaje alto ('+hs.toFixed(1)+' m), ':'')+(q>=1?'como el FF2 o más':q>=0.75?'cerca del FF2 ('+Math.round(100*q)+' %)':Number.isFinite(q)?Math.round(100*q)+' % del FF2':'');
   const dia=t=>new Date(t).toLocaleString('es-MX',{timeZone:'America/Mexico_City',weekday:'short',day:'numeric'});
   const lej=lejos?'<br><b style="color:'+col+'">Aviso anticipado:</b> máximo '+mxT[1].toFixed(1)+' m ('+esc(hora(mxT[0]))+'), '+Math.round(100*qT)+' % del FF2. <small>Más de 72 h: puede cambiar con las siguientes corridas.</small>':(mxT&&mxT!==null&&Date.parse(mxT[0])>ahora+72*3600e3?'<br><small>Máximo de todo el pronóstico: '+mxT[1].toFixed(1)+' m ('+esc(hora(mxT[0]))+')</small>':'');
   const pop='<b>'+esc(n)+'</b><br>Oleaje (Hs) ahora: '+(p.actual?p.actual.Hs.toFixed(1)+' m':'s/d')+'<br>Máximo 72 h: <b>'+(mx?mx.Hs.toFixed(1)+' m</b> ('+esc(hora(mx.t))+')':'s/d</b>')+(lejos?'':(txt?'<br>'+esc(txt):''))+lej+
