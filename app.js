@@ -17,6 +17,7 @@ const levelLayer=L.layerGroup().addTo(map),rainLayer=L.layerGroup().addTo(map),u
  // 8-dic-2026 (Gilberto): "que se entienda en qué periodo de 24 horas se midió": cada lluvia lleva su ventana con fecha y hora.
 const MESES_V=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 function fhV(d){const x=new Date(d.toLocaleString("en-US",{timeZone:"America/Mexico_City"}));return `${x.getDate()} ${MESES_V[x.getMonth()]} ${String(x.getHours()).padStart(2,"0")}:${String(x.getMinutes()).padStart(2,"0")}`}
+function horaMX(t){const e=new Date(t);return isNaN(e)?-1:Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',hour:'2-digit',hourCycle:'h23'}).format(e))}
 function ventanaMovil(t){const e=new Date(t);if(isNaN(e))return "24 h";return `24 h: de ${fhV(new Date(e-864e5))} a ${fhV(e)}`}
 function ventanaDia(t){let s=String(t||"");if(/^\d{4}-\d{2}-\d{2}$/.test(s))s+="T08:00:00-06:00";const e=new Date(s);if(isNaN(e))return "24 h (08:00 a 08:00)";
  const x=new Date(e.toLocaleString("en-US",{timeZone:"America/Mexico_City"}));const fin=new Date(x.getFullYear(),x.getMonth(),x.getDate());const ini=new Date(fin-864e5);
@@ -364,10 +365,14 @@ async function load(){
  latestForecastData=publicSources;
  forecastMapping=mapping;
  if(geojson)forecastGeojson=geojson;
- const off=parseOfficial(f1),rains=[],seenConagua=new Set(),staleHourly=new Set(),currentCycle=cycle08();
+ const off=parseOfficial(f1),rains=[],rainsHoy=[],seenConagua=new Set(),staleHourly=new Set(),currentCycle=cycle08();
  // Mantener exactamente el periodo del resumen del Agente: 24 h precedentes,
  // NO la columna "hoy desde 08:00" (que se reinicia a cero cada mañana).
  for(const r of Array.isArray(rainCon)?rainCon:[]){
+   // 10-dic-2026 (Gilberto): "hoy desde las 08:00" va en su propia ventana; a las 24 h sólo el corte de las 08:00 (día cerrado 08-08).
+   if(r.estado_hoy==="observado"&&finite(r.lluvia_hoy_desde_08_mm)&&+r.lluvia_hoy_desde_08_mm>=0&&cycle08(r.fecha_hora)===currentCycle)
+     rainsHoy.push({name:r.estacion,source:"CONAGUA · reporte horario",mm:+r.lluvia_hoy_desde_08_mm,time:r.fecha_hora,location:(C.hourlyChiapasStations||[]).some(x=>norm(x)===norm(r.estacion))?"Chiapas":"Tabasco"});
+   if(horaMX(r.fecha_hora)!==8)continue;
    if(r.estado_24h!=="observado"||!finite(r.lluvia_24h_precedentes_mm)||Number(r.lluvia_24h_precedentes_mm)<0)continue;
    // La lectura Peñitas >150 mm o advertida se excluye igual que en el Agente.
    if(norm(r.estacion)==="penitas"&&(Number(r.lluvia_24h_precedentes_mm)>150||r.advertencia))continue;
@@ -375,7 +380,7 @@ async function load(){
    // Un reporte horario de un ciclo 08:00–08:00 anterior (p. ej. el de 18:00 de ayer,
    // antes de que llegue el de hoy) NO debe bloquear al boletín vigente de la misma estación.
    if(cycle08(r.fecha_hora)===currentCycle)seenConagua.add(key);else staleHourly.add(key);
-   rains.push({name:r.estacion,source:"CONAGUA · reporte horario",mm:+r.lluvia_24h_precedentes_mm,time:r.fecha_hora,period:ventanaMovil(r.fecha_hora),location:(C.hourlyChiapasStations||[]).some(x=>norm(x)===key)?"Chiapas":"Tabasco"});
+   rains.push({name:r.estacion,source:"CONAGUA · reporte horario",mm:+r.lluvia_24h_precedentes_mm,time:r.fecha_hora,period:ventanaDia(r.fecha_hora),location:(C.hourlyChiapasStations||[]).some(x=>norm(x)===key)?"Chiapas":"Tabasco"});
  }
  const replaceStaleHourly=key=>{
    if(!staleHourly.has(key))return;
@@ -429,8 +434,9 @@ async function load(){
  window.wlCongelada=r=>{const a=r?.accumulations_mm||{};const v=Number(a["24"]);return finite(a["24"])&&v>=25&&Number(a["6"])===0&&Number(a["48"])===v&&Number(a["72"]??v)===v};
  for(const r of [...(weather?.stations||[]),...(extra?.stations||[])]){
    if(window.wlCongelada(r))continue;
-   const mm=r.accumulations_mm?.["24"];
-   if(finite(mm))rains.push({name:r.nombre,source:"WeatherLink",mm:+mm,mm08:finite(r.accumulations_mm?.c08)?+r.accumulations_mm.c08:null,time:r.observed_utc,period:ventanaMovil(r.observed_utc),location:r.ubicacion||"",latitude:r.latitude,longitude:r.longitude});
+   const a=r.accumulations_mm||{},base={name:r.nombre,source:"WeatherLink",time:r.observed_utc,location:r.ubicacion||"",latitude:r.latitude,longitude:r.longitude};
+   if(finite(a.c08))rains.push({...base,mm:+a.c08,period:ventanaDia(r.observed_utc)});
+   if(finite(a.d08)&&!(Number(r.age_seconds)>3*3600))rainsHoy.push({...base,mm:+a.d08});
  }
  for(const r of insRain?.estaciones||[]){
    if(finite(r.precipitacion_24h_mm))rains.push({name:r.estacion,source:"INSIVUMEH",mm:+r.precipitacion_24h_mm,time:insRain.consultado_utc,period:"24 h del boletín INSIVUMEH (consultado "+fhV(new Date(insRain.consultado_utc))+")",location:"Guatemala"});
@@ -446,9 +452,9 @@ async function load(){
    if(!(Math.abs(A.mm-B.mm)<=0.5||km(rainCoord(A),rainCoord(B))<3))continue;
    const quita=pref(A)!==pref(B)?(pref(A)>pref(B)?j:i):(A.mm>=B.mm?j:i);fuera.add(quita)}
   if(fuera.size){const q=rains.filter((_,i)=>!fuera.has(i));rains.length=0;rains.push(...q)}}
- const displayedRains=relevantRainInCycle(rains);
+ const displayedRains=rains;
  // 7-dic-2026: las isoyetas de 24 h usan la MISMA ventana para todas las fuentes: el día 08-08 cerrado (como CONAGUA, SIH y el modelo, V111bw).
- try{window.LLUVIA_24H_MAPA=rains.filter(r=>r.source!=="WeatherLink"||r.mm08!==null).map(r=>({nombre:r.name,fuente:r.source,mm:r.source==="WeatherLink"?r.mm08:r.mm,p:rainCoord(r)})).filter(r=>r.p);window.dispatchEvent(new Event("lluvia-24h"))}catch(e){console.warn("isoyetas",e)}
+ try{window.LLUVIA_24H_MAPA=rains.map(r=>({nombre:r.name,fuente:r.source,mm:r.mm,p:rainCoord(r)})).filter(r=>r.p);window.dispatchEvent(new Event("lluvia-24h"))}catch(e){console.warn("isoyetas",e)}
 
  levelLayer.clearLayers();rainLayer.clearLayers();upstreamLayer.clearLayers();forecastLayer.clearLayers();
  const alerts=[];let maxRain=null,maxLevel=-1,maxCombined=-1,shownRain=0,missingRainGeo=0;const levelCounts=[0,0,0,0];
@@ -464,8 +470,12 @@ async function load(){
    }else{
      missingRainGeo++;
    }
-   alerts.push({type:"Lluvia",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${rr.source} · ${rr.period}${rr.retained?" · REGISTRO CONSERVADO; no es lectura actual":""}`,priority:3+k.level});
+   alerts.push({type:"Lluvia",win:"24",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${rr.source} · ${rr.period}${rr.retained?" · REGISTRO CONSERVADO; no es lectura actual":""}`,priority:3+k.level});
  }
+ {const vis=new Set();for(const rr of rainsHoy.sort((a,b)=>b.mm-a.mm)){const k=rainClass(rr.mm);if(k.level<1)continue;
+   const id=[...String(rr.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(/\s+/)].filter(w=>w.length>1).sort().join(" ");
+   if(vis.has(id))continue;vis.add(id);
+   alerts.push({type:"Lluvia",win:"hoy",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${rr.source} · de las 08:00 a las ${fhV(new Date(rr.time)).slice(-5)}`,priority:3+k.level})}}
  for(const r of Array.isArray(levels)?levels:[]){
    const p=coord(r.estacion);if(!p)continue;
    const ls=levelSeverity(r,off.get(norm(r.estacion))),near=stationRainForLevel(r,rains),cs=combined(ls,near);
@@ -553,9 +563,13 @@ async function load(){
      (b.priority||0)-(a.priority||0)||String(a.name).localeCompare(String(b.name),"es");
  });
  const seen=new Set(),filtered=alerts.filter(a=>{const k=[a.type,a.name,a.detail].join("|");if(seen.has(k))return false;seen.add(k);return true});
- document.getElementById("alertsTable").innerHTML=filtered.length?
- `<table><thead><tr><th>Tipo</th><th>Estación</th><th>Condición</th><th>Dato relevante</th></tr></thead><tbody>${filtered.map(a=>`<tr><td>${esc(a.type)}</td><td><b>${esc(a.name)}</b>${a.river?`<br><small class="muted">Río: ${esc(a.river)}</small>`:""}</td><td>${esc(a.status)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</tbody></table>`:
- "<p>Sin datos relevantes con los criterios actuales.</p>";
+ // 10-dic-2026 (Gilberto): una ventana con la lluvia de las 24 h anteriores (día 08-08 cerrado), otra con la de hoy desde las 08:00 y otra con los ríos.
+ const tabla=(tit,L,vacio)=>`<h3 class="dr-tit" style="margin:14px 0 6px;font-size:15px">${esc(tit)}</h3>`+(L.length?`<table><thead><tr><th>Tipo</th><th>Estación</th><th>Condición</th><th>Dato relevante</th></tr></thead><tbody>${L.map(a=>`<tr><td>${esc(a.type)}</td><td><b>${esc(a.name)}</b>${a.river?`<br><small class="muted">Río: ${esc(a.river)}</small>`:""}</td><td>${esc(a.status)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">${esc(vacio)}</p>`);
+ const hoyIni=(()=>{const c=cycle08();const[y,m,d]=c.split("-").map(Number);return `${d} ${MESES_V[m-1]}`})();
+ document.getElementById("alertsTable").innerHTML=
+   tabla("Lluvia de las 24 h anteriores (día de 08:00 a 08:00, boletines CONAGUA)",filtered.filter(a=>a.win==="24"),"Sin lluvia muy fuerte (50 mm o más) en las 24 h anteriores.")+
+   tabla(`Lluvia de hoy desde las 08:00 del ${hoyIni} (se acumula hasta el corte)`,filtered.filter(a=>a.win==="hoy"),"Sin lluvia muy fuerte (50 mm o más) desde las 08:00.")+
+   tabla("Ríos",filtered.filter(a=>a.type!=="Lluvia"),"Sin ríos con señal de atención.");
  document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos del Modelo Hidrológico AMH-TAB · niveles: "+(()=>{let u="";(Array.isArray(levels)?levels:[]).forEach(r=>{const v=r.ultima_actualizacion_real||r.fecha_hora||"";if(v>u)u=v});return u?u.slice(8,10)+"/"+u.slice(5,7)+" "+u.slice(11,16):"s/d"})()+" (última lectura real) · consultado "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
  await renderForecast();
  }
