@@ -453,7 +453,15 @@ async function load(){
    if(!(Math.abs(A.mm-B.mm)<=0.5||km(rainCoord(A),rainCoord(B))<3))continue;
    const quita=pref(A)!==pref(B)?(pref(A)>pref(B)?j:i):(A.mm>=B.mm?j:i);fuera.add(quita)}
   if(fuera.size){const q=rains.filter((_,i)=>!fuera.has(i));rains.length=0;rains.push(...q)}}
- const displayedRains=rains;
+ // 13-dic-2026 (Gilberto, isoyeta de las 08:48 con una mancha de otro día): en las 24 h anteriores sólo entra el MISMO día hidrológico (el
+// más reciente que ya cerró); un boletín, SIH o WeatherLink de un día anterior que todavía no se ha renovado queda fuera.
+const finDia=r=>{const s=String(r.time||'');if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const d=new Date(s);if(isNaN(d))return null;
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(d),g=k=>p.find(x=>x.type===k).value;
+ let f=new Date(Date.UTC(+g('year'),+g('month')-1,+g('day')));if(+g('hour')<8)f=new Date(f-864e5);return f.toISOString().slice(0,10)};
+const diaCerrado=(()=>{const L=rains.filter(r=>r.source!=='INSIVUMEH').map(finDia).filter(Boolean).sort();return L[L.length-1]||null})();
+const rainsDia=rains.filter(r=>r.source==='INSIVUMEH'||!diaCerrado||finDia(r)===diaCerrado);
+rains.length=0;rains.push(...rainsDia);
+const displayedRains=rains;
  // 7-dic-2026: las isoyetas de 24 h usan la MISMA ventana para todas las fuentes: el día 08-08 cerrado (como CONAGUA, SIH y el modelo, V111bw).
  try{window.LLUVIA_24H_MAPA=rains.map(r=>({nombre:r.name,fuente:r.source,mm:r.mm,p:rainCoord(r)})).filter(r=>r.p);window.dispatchEvent(new Event("lluvia-24h"))}catch(e){console.warn("isoyetas",e)}
 
