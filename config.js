@@ -11,6 +11,7 @@ window.MAP_CONFIG={
     insivumehRain:"/Agente-Hidrometeorologico-Cloud/data/fuentes_publicas/insivumeh_automaticas.json",
     insivumehLevels:"/Agente-Hidrometeorologico-Cloud/data/fuentes_publicas/insivumeh_alto_hidro.json",
     publicSources:"/Agente-Hidrometeorologico-Cloud/data/fuentes_publicas/latest.json",
+    ubicaciones:"/Agente-Hidrometeorologico-Cloud/data/catalogos/ubicacion_estaciones_lluvia.json",
     forecastMapping:"data/pronostico-smn-subcuencas.json",
     forecastGeojson:"data/subcuencas-smn.geojson"
   },

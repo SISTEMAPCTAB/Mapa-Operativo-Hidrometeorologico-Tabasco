@@ -479,12 +479,12 @@ const displayedRains=rains;
    }else{
      missingRainGeo++;
    }
-   alerts.push({type:"Lluvia",win:"24",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${rr.source} · ${rr.period}${rr.retained?" · REGISTRO CONSERVADO; no es lectura actual":""}`,priority:3+k.level});
+   alerts.push({type:"Lluvia",win:"24",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · ${periodoCorto(rr.period)}${rr.retained?" · registro conservado, no es lectura actual":""}`,priority:3+k.level});
  }
  {const vis=new Set();for(const rr of rainsHoy.sort((a,b)=>b.mm-a.mm)){const k=rainClass(rr.mm);if(k.level<1)continue;
    const id=[...String(rr.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(/\s+/)].filter(w=>w.length>1).sort().join(" ");
    if(vis.has(id))continue;vis.add(id);
-   alerts.push({type:"Lluvia",win:"hoy",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${rr.source} · de las 08:00 a las ${fhV(new Date(rr.time)).slice(-5)}`,priority:3+k.level})}}
+   alerts.push({type:"Lluvia",win:"hoy",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · 08:00 a ${fhV(new Date(rr.time)).slice(-5)}`,priority:3+k.level})}}
  for(const r of Array.isArray(levels)?levels:[]){
    const p=coord(r.estacion);if(!p)continue;
    const ls=levelSeverity(r,off.get(norm(r.estacion))),near=stationRainForLevel(r,rains),cs=combined(ls,near);
@@ -573,7 +573,10 @@ const displayedRains=rains;
  });
  const seen=new Set(),filtered=alerts.filter(a=>{const k=[a.type,a.name,a.detail].join("|");if(seen.has(k))return false;seen.add(k);return true});
  // 10-dic-2026 (Gilberto): una ventana con la lluvia de las 24 h anteriores (día 08-08 cerrado), otra con la de hoy desde las 08:00 y otra con los ríos.
- const tabla=(tit,L,vacio)=>`<h3 class="dr-tit" style="margin:14px 0 6px;font-size:15px">${esc(tit)}</h3>`+(L.length?`<table><thead><tr><th>Tipo</th><th>Estación</th><th>Condición</th><th>Dato relevante</th></tr></thead><tbody>${L.map(a=>`<tr><td>${esc(a.type)}</td><td><b>${esc(a.name)}</b>${a.river?`<br><small class="muted">Río: ${esc(a.river)}</small>`:""}</td><td>${esc(a.status)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">${esc(vacio)}</p>`);
+ // 15-dic-2026 (Gilberto): mismo tipo de letra y tamaño en las tres tablas, nombres con el mismo formato (no MAYÚSCULAS de unas fuentes y
+ // minúsculas de otras), referencia geográfica bajo cada estación (municipio/localidad; catálogo del Agente) y ríos como «río Pichucalco
+ // (San Joaquín)» (regla de nomenclatura del 13-dic). Fuente y periodo abreviados igual en todas las filas.
+ const tabla=(tit,L,vacio)=>`<h3 class="dr-tit">${esc(tit)}</h3>`+(L.length?`<table class="dr-tabla"><colgroup><col style="width:9%"><col style="width:33%"><col style="width:14%"><col style="width:44%"></colgroup><thead><tr><th>Tipo</th><th>Estación</th><th>Condición</th><th>Dato relevante</th></tr></thead><tbody>${L.map(a=>{const u=ubicEstDR(a.name);return `<tr><td>${esc(a.type)}</td><td><b>${esc(a.type==="Río"?rioEstDR(a.name):nombreEstDR(a.name))}</b>${u?`<br><small class="muted">${esc(u)}</small>`:""}</td><td>${esc(a.status)}</td><td>${esc(a.detail)}</td></tr>`}).join("")}</tbody></table>`:`<p class="muted">${esc(vacio)}</p>`);
  const hoyIni=(()=>{const c=cycle08();const[y,m,d]=c.split("-").map(Number);return `${d} ${MESES_V[m-1]}`})();
  document.getElementById("alertsTable").innerHTML=
    tabla("Lluvia de las 24 h anteriores (día de 08:00 a 08:00, boletines CONAGUA)",filtered.filter(a=>a.win==="24"),"Sin lluvia muy fuerte (50 mm o más) en las 24 h anteriores.")+
@@ -587,6 +590,22 @@ document.getElementById("showRain").addEventListener("change",e=>e.target.checke
 document.getElementById("showUpstream").addEventListener("change",e=>e.target.checked?upstreamLayer.addTo(map):map.removeLayer(upstreamLayer));
 document.getElementById("forecastWindow").addEventListener("change",()=>{renderForecast();});
 setTimeout(()=>map.invalidateSize(true),250);window.addEventListener("resize",()=>map.invalidateSize(false));
+
+// ---- 15-dic-2026: formato uniforme de "Datos relevantes" ----
+let UBIC_DR={};
+function nombreEstDR(s){let x=String(s||"").trim();const pc=/pcivilchiapas/i.test(x);x=x.replace(/\s*pcivilchiapas\s*/i," ").trim();
+ if(x===x.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]{3}/.test(x))x=x.toLowerCase().replace(/(^|[\s(\-\/])([a-záéíóúñ])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Del|La|Las|Los|Y|El)\b/g,w=>w.toLowerCase()).replace(/^(de|del|la|las|los|el)\b/,w=>w[0].toUpperCase()+w.slice(1)).replace(/\bPte\b/,"Puente").replace(/\((Inifap|Cfe|Semar|Obs-Tb)\)/i,m=>m.toUpperCase());
+ return pc?x+" (PC Chiapas)":x}
+const RIO_DR={"teapa":"río Teapa","puyacatengo":"río Puyacatengo","oxolotan":"río Oxolotán","samaria":"río Samaria","san pedro":"río San Pedro",
+ "san joaquin":"río Pichucalco (San Joaquín)","pichucalco":"río Pichucalco (San Joaquín)","tapijulapa":"río Tacotalpa (Tapijulapa)","pueblo nuevo":"río La Sierra (Pueblo Nuevo)",
+ "gaviotas":"río Grijalva (Gaviotas)","el muelle":"río Grijalva (El Muelle)","porvenir":"río Grijalva (Porvenir)","gonzalez":"río Carrizal (González)",
+ "macuspana":"río Puxcatán (Macuspana)","salto de agua":"río Tulijá (Salto de Agua)","boca del cerro":"río Usumacinta (Boca del Cerro)","penitas":"río Mezcalapa (Peñitas)"};
+const nDR=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function rioEstDR(s){return RIO_DR[nDR(s)]||nombreEstDR(s)}
+function ubicEstDR(s){const k=nDR(s).replace(/pte/,"puente").replace(/(pcivilchiapas|pcivil|inifap|obstb|conagua)/g,"").replace(/[^a-z0-9]/g,"");return UBIC_DR[k]?.texto||""}
+function fuenteCorta(s){s=String(s||"");return /weatherlink/i.test(s)?"WeatherLink":/ocfs|frontera sur/i.test(s)?"CONAGUA OCFS":/sih/i.test(s)?"CONAGUA SIH":/conagua/i.test(s)?"CONAGUA":s}
+function periodoCorto(p){const m=String(p||"").match(/08:00 del (\d+ \w+) a las 08:00 del (\d+ \w+)/);return m?`${m[1]} 08:00 a ${m[2]} 08:00`:String(p||"")}
+fetch(MAP_CONFIG.urls.ubicaciones+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.estaciones){UBIC_DR=j.estaciones;try{load()}catch(e){}}}).catch(()=>{});
 load();setInterval(load,15*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();

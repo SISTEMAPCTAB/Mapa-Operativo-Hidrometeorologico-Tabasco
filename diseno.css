@@ -66,3 +66,5 @@ body.ui-map main{max-width:none!important;width:100%;padding-left:12px;padding-r
 .ui-focus-layout .copy-table-bar{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:4px 10px!important;background:#f3f7fa;border-bottom:1px solid #dce5ed;min-height:34px}
 .ui-focus-layout .copy-table-bar .ui-table-hint{margin:0;font-size:12px;line-height:1.3}
 .ui-focus-layout .copy-table-bar .copy-btn{flex:none}
+/* 15-dic-2026: Datos relevantes con un solo formato */
+.dr-tit{margin:14px 0 6px;font-size:15px!important;font-weight:700}#alertsTable table.dr-tabla{table-layout:fixed;font-size:14px!important}#alertsTable .dr-tabla th{font-size:12px!important;font-weight:700}#alertsTable .dr-tabla td{font-size:14px!important;vertical-align:top}#alertsTable .dr-tabla td small{font-size:12px}
