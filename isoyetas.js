@@ -25,10 +25,18 @@ async function cargarD08(){
  const U=window.MAP_CONFIG?.urls||{},J=u=>u?fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):null;
  const [w,x,c]=await Promise.all([J(U.weather),J(U.weatherExtra),J(U.rainConagua)]);const ini=inicioCiclo(),P=[];let ult=0;
  for(const r of [...(w?.stations||[]),...(x?.stations||[])]){if(r.en_prueba||(window.wlCongelada&&window.wlCongelada(r)))continue;const v=r.accumulations_mm?.d08,age=Number(r.age_seconds);
-  if(Number.isFinite(+v)&&Number.isFinite(+r.latitude)&&!(age>7200)){P.push({nombre:r.nombre,mm:+v,p:[+r.latitude,+r.longitude]});const t=Date.parse(r.observed_utc||'');if(t>ult)ult=t}}
+  if(Number.isFinite(+v)&&Number.isFinite(+r.latitude)&&!(age>7200)){P.push({nombre:r.nombre,mm:+v,p:[+r.latitude,+r.longitude],wl:true});const t=Date.parse(r.observed_utc||'');if(t>ult)ult=t}}
  const est=window.MAP_CONFIG?.stations||{};
  for(const r of Array.isArray(c)?c:[]){const t=Date.parse(r.fecha_hora||'');if(!(t>=ini.getTime())||r.estado_hoy!=='observado'||!Number.isFinite(+r.lluvia_hoy_desde_08_mm))continue;
-  const hit=Object.entries(est).find(([k])=>norm(k)===norm(r.estacion));if(!hit)continue;P.push({nombre:r.estacion,mm:+r.lluvia_hoy_desde_08_mm,p:hit[1]});if(t>ult)ult=t}
+  const hit=Object.entries(est).find(([k])=>norm(k)===norm(r.estacion));if(!hit)continue;
+  // 16-dic-2026 (Gilberto): CONAGUA deja de reportar de 18:00 a 6:00; WeatherLink sigue. Una lectura de CONAGUA con > 90 min es un MÍNIMO: sólo
+  // puede subir la superficie. Si una WeatherLink a <= 15 km marca igual o más, manda la WeatherLink y el punto de CONAGUA no se usa.
+  const mm=+r.lluvia_hoy_desde_08_mm,vieja=Date.now()-t>90*60e3,p=hit[1];
+  if(vieja){const km=(a,b)=>111.2*Math.hypot((a[1]-b[1])*Math.cos(a[0]*Math.PI/180),a[0]-b[0]);
+   if(P.some(q=>q.wl&&km(q.p,p)<=15&&q.mm>=mm))continue;
+   const hh=new Date(t).toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hour12:false});
+   P.push({nombre:r.estacion+' (mínimo: CONAGUA hasta las '+hh+')',mm,p,minimo:true});continue}
+  P.push({nombre:r.estacion,mm,p});if(t>ult)ult=t}
  D08=P;d08hora=ult||null;if(modo==='d08'){firma='';pintar()}
 }
 

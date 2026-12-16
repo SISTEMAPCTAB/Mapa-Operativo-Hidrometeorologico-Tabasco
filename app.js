@@ -372,7 +372,7 @@ async function load(){
  for(const r of Array.isArray(rainCon)?rainCon:[]){
    // 10-dic-2026 (Gilberto): "hoy desde las 08:00" va en su propia ventana; a las 24 h sólo el corte de las 08:00 (día cerrado 08-08).
    if(r.estado_hoy==="observado"&&finite(r.lluvia_hoy_desde_08_mm)&&+r.lluvia_hoy_desde_08_mm>=0&&cycle08(r.fecha_hora)===currentCycle)
-     rainsHoy.push({name:r.estacion,source:"CONAGUA · reporte horario",mm:+r.lluvia_hoy_desde_08_mm,time:r.fecha_hora,location:(C.hourlyChiapasStations||[]).some(x=>norm(x)===norm(r.estacion))?"Chiapas":"Tabasco"});
+     rainsHoy.push({name:r.estacion,source:"CONAGUA · reporte horario",mm:+r.lluvia_hoy_desde_08_mm,time:r.fecha_hora,vieja:Date.now()-Date.parse(r.fecha_hora)>90*60e3,location:(C.hourlyChiapasStations||[]).some(x=>norm(x)===norm(r.estacion))?"Chiapas":"Tabasco"});
    if(horaMX(r.fecha_hora)!==8)continue;
    if(r.estado_24h!=="observado"||!finite(r.lluvia_24h_precedentes_mm)||Number(r.lluvia_24h_precedentes_mm)<0)continue;
    // La lectura Peñitas >150 mm o advertida se excluye igual que en el Agente.
@@ -481,11 +481,11 @@ const displayedRains=rains;
    }
    alerts.push({type:"Lluvia",win:"24",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · ${periodoCorto(rr.period)}${rr.retained?" · registro conservado, no es lectura actual":""}`,priority:3+k.level});
  }
- {const tmx=Math.max(...rainsHoy.map(r=>Date.parse(r.time)).filter(Number.isFinite));window.__corteHoyDR=Number.isFinite(tmx)?tmx:null;}
+ {const tmx=Math.max(...rainsHoy.filter(r=>!r.vieja).map(r=>Date.parse(r.time)).filter(Number.isFinite));window.__corteHoyDR=Number.isFinite(tmx)?tmx:null;}
  {const vis=new Set();for(const rr of rainsHoy.sort((a,b)=>b.mm-a.mm)){const k=rainClass(rr.mm);if(k.level<1)continue;
    const id=[...String(rr.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(/\s+/)].filter(w=>w.length>1).sort().join(" ");
    if(vis.has(id))continue;vis.add(id);
-   alerts.push({type:"Lluvia",win:"hoy",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · 08:00 a ${fhV(new Date(rr.time)).slice(-5)}`,priority:3+k.level})}}
+   alerts.push({type:"Lluvia",win:rr.vieja?"hoyc":"hoy",mm:+rr.mm,name:rr.name,status:k.label,detail:rr.vieja?`≥ ${fmt(rr.mm,1)} mm (mínimo) · CONAGUA · 08:00 a ${fhV(new Date(rr.time)).slice(-5)}; se completa con el reporte de las 6:00`:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · 08:00 a ${fhV(new Date(rr.time)).slice(-5)}`,priority:3+k.level})}}
  for(const r of Array.isArray(levels)?levels:[]){
    const p=coord(r.estacion);if(!p)continue;
    const ls=levelSeverity(r,off.get(norm(r.estacion))),near=stationRainForLevel(r,rains),cs=combined(ls,near);
@@ -582,6 +582,7 @@ const displayedRains=rains;
  document.getElementById("alertsTable").innerHTML=
    tabla("Lluvia de las 24 h anteriores (día de 08:00 a 08:00, boletines CONAGUA)",filtered.filter(a=>a.win==="24"),"Sin lluvia muy fuerte (50 mm o más) en las 24 h anteriores.")+
    tabla(`Lluvia de hoy desde las 08:00 del ${hoyIni}${window.__corteHoyDR?` (corte parcial de las ${fhV(new Date(window.__corteHoyDR)).slice(-5)})`:" (corte parcial)"}`,filtered.filter(a=>a.win==="hoy"),"Sin lluvia muy fuerte (50 mm o más) desde las 08:00.")+
+   (filtered.some(a=>a.win==="hoyc")?tabla("CONAGUA sin reporte desde las 18:00 (lluvia mínima; se completa con el reporte de las 6:00)",filtered.filter(a=>a.win==="hoyc"),""):"")+
    tabla("Ríos",filtered.filter(a=>a.type!=="Lluvia"),"Sin ríos con señal de atención.");
  document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos del Modelo Hidrológico AMH-TAB · niveles: "+(()=>{let u="";(Array.isArray(levels)?levels:[]).forEach(r=>{const v=r.ultima_actualizacion_real||r.fecha_hora||"";if(v>u)u=v});return u?u.slice(8,10)+"/"+u.slice(5,7)+" "+u.slice(11,16):"s/d"})()+" (última lectura real) · consultado "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
  await renderForecast();
