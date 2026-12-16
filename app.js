@@ -481,6 +481,7 @@ const displayedRains=rains;
    }
    alerts.push({type:"Lluvia",win:"24",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · ${periodoCorto(rr.period)}${rr.retained?" · registro conservado, no es lectura actual":""}`,priority:3+k.level});
  }
+ {const tmx=Math.max(...rainsHoy.map(r=>Date.parse(r.time)).filter(Number.isFinite));window.__corteHoyDR=Number.isFinite(tmx)?tmx:null;}
  {const vis=new Set();for(const rr of rainsHoy.sort((a,b)=>b.mm-a.mm)){const k=rainClass(rr.mm);if(k.level<1)continue;
    const id=[...String(rr.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(/\s+/)].filter(w=>w.length>1).sort().join(" ");
    if(vis.has(id))continue;vis.add(id);
@@ -580,7 +581,7 @@ const displayedRains=rains;
  const hoyIni=(()=>{const c=cycle08();const[y,m,d]=c.split("-").map(Number);return `${d} ${MESES_V[m-1]}`})();
  document.getElementById("alertsTable").innerHTML=
    tabla("Lluvia de las 24 h anteriores (día de 08:00 a 08:00, boletines CONAGUA)",filtered.filter(a=>a.win==="24"),"Sin lluvia muy fuerte (50 mm o más) en las 24 h anteriores.")+
-   tabla(`Lluvia de hoy desde las 08:00 del ${hoyIni} (se acumula hasta el corte)`,filtered.filter(a=>a.win==="hoy"),"Sin lluvia muy fuerte (50 mm o más) desde las 08:00.")+
+   tabla(`Lluvia de hoy desde las 08:00 del ${hoyIni}${window.__corteHoyDR?` (corte parcial de las ${fhV(new Date(window.__corteHoyDR)).slice(-5)})`:" (corte parcial)"}`,filtered.filter(a=>a.win==="hoy"),"Sin lluvia muy fuerte (50 mm o más) desde las 08:00.")+
    tabla("Ríos",filtered.filter(a=>a.type!=="Lluvia"),"Sin ríos con señal de atención.");
  document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos del Modelo Hidrológico AMH-TAB · niveles: "+(()=>{let u="";(Array.isArray(levels)?levels:[]).forEach(r=>{const v=r.ultima_actualizacion_real||r.fecha_hora||"";if(v>u)u=v});return u?u.slice(8,10)+"/"+u.slice(5,7)+" "+u.slice(11,16):"s/d"})()+" (última lectura real) · consultado "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
  await renderForecast();
