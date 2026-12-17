@@ -583,7 +583,7 @@ const displayedRains=rains;
    tabla("Lluvia de las 24 h anteriores (día de 08:00 a 08:00, boletines CONAGUA)",filtered.filter(a=>a.win==="24"),"Sin lluvia muy fuerte (50 mm o más) en las 24 h anteriores.")+
    tabla(`Lluvia de hoy desde las 08:00 del ${hoyIni}${window.__corteHoyDR?` (corte parcial de las ${fhV(new Date(window.__corteHoyDR)).slice(-5)})`:" (corte parcial)"}`,filtered.filter(a=>a.win==="hoy"),"Sin lluvia muy fuerte (50 mm o más) desde las 08:00.")+
    (filtered.some(a=>a.win==="hoyc")?tabla("CONAGUA sin reporte desde las 18:00 (lluvia mínima; se completa con el reporte de las 6:00)",filtered.filter(a=>a.win==="hoyc"),""):"")+
-   tabla((()=>{const ts=filtered.filter(a=>a.type!=="Lluvia"&&Number.isFinite(a.tlec)).map(a=>a.tlec);return ts.length?`Ríos (lectura de las ${fhV(new Date(Math.max(...ts)))})`:"Ríos"})(),filtered.filter(a=>a.type!=="Lluvia"),"Sin ríos con señal de atención.");
+   tabla((()=>{const ts=filtered.filter(a=>a.type!=="Lluvia"&&Number.isFinite(a.tlec)).map(a=>a.tlec);return ts.length?`Ríos (lectura del ${fhV(new Date(Math.max(...ts)))} h)`:"Ríos"})(),filtered.filter(a=>a.type!=="Lluvia"),"Sin ríos con señal de atención.");
  document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos del Modelo Hidrológico AMH-TAB · niveles: "+(()=>{let u="";(Array.isArray(levels)?levels:[]).forEach(r=>{const v=r.ultima_actualizacion_real||r.fecha_hora||"";if(v>u)u=v});return u?u.slice(8,10)+"/"+u.slice(5,7)+" "+u.slice(11,16):"s/d"})()+" (última lectura real) · consultado "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
  await renderForecast();
  }
