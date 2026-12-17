@@ -269,7 +269,7 @@ function levelSeverity(r,off){
    if(finite(off.overflow)&&n>=off.overflow){sev=3;reasons.push("nivel ≥ NAME")}
    else if(finite(off.critical)&&n>=off.critical){sev=Math.max(sev,2);reasons.push("nivel ≥ NAMO")}
    // 13-dic-2026 (Gilberto): San Pedro (Balancán) sólo a menos de 10 cm del NAMO.
-   else if(finite(off.critical)&&(off.critical-n)<=(/^san pedro$/i.test(String(r.estacion||"").trim())?0.10:/^teapa$/i.test(String(r.estacion||"").trim())?1.0:0.50)){sev=Math.max(sev,1);reasons.push(/^san pedro$/i.test(String(r.estacion||"").trim())?"a ≤0.10 m del NAMO":/^teapa$/i.test(String(r.estacion||"").trim())?"a ≤1.0 m del NAMO (desborda antes)":"a ≤0.50 m del NAMO")}
+   else if(finite(off.critical)&&(off.critical-n)<=(/^san pedro$/i.test(String(r.estacion||"").trim())?0.10:/^teapa$/i.test(String(r.estacion||"").trim())?1.71:/^pueblo nuevo$/i.test(String(r.estacion||"").trim())?1.0:0.50)  /* 17-dic-2026: Teapa 36.0 m (V111ja), Pueblo Nuevo 1 m, como el bot */){sev=Math.max(sev,1);reasons.push(/^san pedro$/i.test(String(r.estacion||"").trim())?"a ≤0.10 m del NAMO":/^teapa$/i.test(String(r.estacion||"").trim())?"a ≤1.0 m del NAMO (desborda antes)":"a ≤0.50 m del NAMO")}
  }
  const d24=finite(r.delta_24h)?+r.delta_24h:0,dre=finite(r.delta_reporte)?+r.delta_reporte:0;
  if(d24>=1||dre>=0.30){sev=Math.min(3,sev+1);reasons.push("ascenso rápido")}
