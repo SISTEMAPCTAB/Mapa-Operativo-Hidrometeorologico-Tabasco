@@ -1,3 +1,11 @@
+/* 18-dic-2026 (Gilberto): margen al NAMO como el bot de Telegram: San Pedro 0.10 m; Teapa 1.71 (desborda desde 36.0 m); Puxcatán-Macuspana 1.35
+   (derrama desde 8.5 m, confirmado en campo); ríos de la Sierra y Pueblo Nuevo 1.0 m; demás 0.50 m. */
+function margenNamoMapa(e){const n=String(e||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ if(n==="san pedro")return 0.10;if(n==="teapa")return 1.71;if(n==="macuspana")return 1.35;
+ if(["pueblo nuevo","oxolotan","tapijulapa","puyacatengo","san joaquin"].includes(n))return 1.0;return 0.50}
+function motivoNamoMapa(e){const m=margenNamoMapa(e),n=String(e||"").trim().toLowerCase();
+ if(/^teapa$/.test(n))return "desde 36.0 m (desborda antes del NAMO)";if(/^macuspana$/.test(n))return "desde 8.5 m (derrama a zonas de regulación)";
+ return "a ≤"+m.toFixed(2)+" m del NAMO"}
 (()=>{"use strict";
 const C=window.MAP_CONFIG;
 const LEVEL_COLORS=["green","yellow","orange","red"], LEVEL_LABELS=["Verde","Amarillo","Naranja","Rojo"];
@@ -269,7 +277,7 @@ function levelSeverity(r,off){
    if(finite(off.overflow)&&n>=off.overflow){sev=3;reasons.push("nivel ≥ NAME")}
    else if(finite(off.critical)&&n>=off.critical){sev=Math.max(sev,2);reasons.push("nivel ≥ NAMO")}
    // 13-dic-2026 (Gilberto): San Pedro (Balancán) sólo a menos de 10 cm del NAMO.
-   else if(finite(off.critical)&&(off.critical-n)<=(/^san pedro$/i.test(String(r.estacion||"").trim())?0.10:/^teapa$/i.test(String(r.estacion||"").trim())?1.71:/^pueblo nuevo$/i.test(String(r.estacion||"").trim())?1.0:0.50)  /* 17-dic-2026: Teapa 36.0 m (V111ja), Pueblo Nuevo 1 m, como el bot */){sev=Math.max(sev,1);reasons.push(/^san pedro$/i.test(String(r.estacion||"").trim())?"a ≤0.10 m del NAMO":/^teapa$/i.test(String(r.estacion||"").trim())?"a ≤1.0 m del NAMO (desborda antes)":"a ≤0.50 m del NAMO")}
+   else if(finite(off.critical)&&(off.critical-n)<=margenNamoMapa(r.estacion)  /* 18-dic-2026: mismos márgenes que el bot de Telegram */){sev=Math.max(sev,1);reasons.push(motivoNamoMapa(r.estacion))}
  }
  const d24=finite(r.delta_24h)?+r.delta_24h:0,dre=finite(r.delta_reporte)?+r.delta_reporte:0;
  if(d24>=1||dre>=0.30){sev=Math.min(3,sev+1);reasons.push("ascenso rápido")}
