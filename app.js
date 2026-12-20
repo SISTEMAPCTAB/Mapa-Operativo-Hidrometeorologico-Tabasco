@@ -1,10 +1,10 @@
 /* 18-dic-2026 (Gilberto): margen al NAMO como el bot de Telegram: San Pedro 0.10 m; Teapa 1.71 (desborda desde 36.0 m); Puxcatán-Macuspana 1.35
    (derrama desde 8.5 m, confirmado en campo); ríos de la Sierra y Pueblo Nuevo 1.0 m; demás 0.50 m. */
 function margenNamoMapa(e){const n=String(e||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- if(n==="san pedro")return 0.10;if(n==="teapa")return 1.71;if(n==="macuspana")return 1.35;
+ if(n==="san pedro")return 0.10;if(n==="teapa")return 1.71;if(n==="macuspana")return 1.35;if(n==="salto de agua")return 1.99;
  if(["pueblo nuevo","oxolotan","tapijulapa","puyacatengo","san joaquin"].includes(n))return 1.0;return 0.50}
 function motivoNamoMapa(e){const m=margenNamoMapa(e),n=String(e||"").trim().toLowerCase();
- if(/^teapa$/.test(n))return "desde 36.0 m (desborda antes del NAMO)";if(/^macuspana$/.test(n))return "desde 8.5 m (derrama a zonas de regulación)";
+ if(/^teapa$/.test(n))return "desde 36.0 m (desborda antes del NAMO)";if(/^macuspana$/.test(n))return "desde 8.5 m (derrama a zonas de regulación)";if(/^salto de agua$/.test(n))return "preventivo desde 9.0 m (el Tulijá desborda desde 10.0 m)";
  return "a ≤"+m.toFixed(2)+" m del NAMO"}
 (()=>{"use strict";
 const C=window.MAP_CONFIG;
