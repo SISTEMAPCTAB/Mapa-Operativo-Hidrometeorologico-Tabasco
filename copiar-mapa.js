@@ -19,21 +19,49 @@
    await new Promise(ok=>setTimeout(ok,2200))}
   try{return await imagenVista()}finally{if(vista)M0.setView(vista[0],vista[1],{animate:false})}
  }
+ // 21-dic-2026 (Gilberto): "que el copiar mapa respete las capas activas". html2canvas no dibuja el SVG de Leaflet, así que las subcuencas y las
+ // zonas del pronóstico SMN no salían. Ahora: 1) fondo (mapa base, isoyetas/isotermas) con html2canvas; 2) TODAS las capas vectoriales activas
+ // (polígonos, líneas y círculos) se pintan en orden de su panel con su estilo real; 3) encima, marcadores y etiquetas en un segundo paso.
+ function sinTraslado(d){ // Leaflet coloca todo con translate3d; html2canvas lo desplaza al estar el mapa movido: se pasa a left/top.
+  d.querySelectorAll('#map [style*="translate3d"]').forEach(e=>{const s=e.style.transform,m=s.match(/translate3d\(\s*([-\d.]+)px,\s*([-\d.]+)px/);
+   if(!m||/scale\((?!1\))/.test(s))return;e.style.transform=s.replace(/translate3d\([^)]*\)/,'').replace(/scale\(1\)/,'').trim()||'none';
+   e.style.left=(parseFloat(e.style.left)||0)+ +m[1]+'px';e.style.top=(parseFloat(e.style.top)||0)+ +m[2]+'px'})}
+ const cls=e=>e.classList||{contains:()=>false};
+ const esSvg=e=>(e.tagName||'').toLowerCase()==='svg';
+ const ARRIBA=['leaflet-marker-pane','leaflet-tooltip-pane','leaflet-popup-pane','leaflet-shadow-pane','leaflet-estLluviaPane-pane'];
+ const esArriba=e=>ARRIBA.some(c=>cls(e).contains(c));
+ function vectores(cm,r){
+  const M=window.TONALA_MAP;if(!M||!window.L)return;const g=cm.getContext('2d'),k=cm.width/r.width;
+  const zi=l=>{const p=M.getPane(l.options.pane||'overlayPane');return +(p&&getComputedStyle(p).zIndex)||400};
+  const capas=[];M.eachLayer(l=>{if(l instanceof L.Path&&l._map)capas.push(l)});
+  capas.sort((a,b)=>zi(a)-zi(b)||((a instanceof L.CircleMarker)-(b instanceof L.CircleMarker)));
+  const pt=ll=>{const p=M.latLngToContainerPoint(ll);return[p.x*k,p.y*k]};
+  const anillos=(x,out)=>{if(!x||!x.length)return;if(x[0] instanceof L.LatLng||(x[0]&&x[0].lat!==undefined))out.push(x);else x.forEach(y=>anillos(y,out))};
+  for(const l of capas){const o=l.options;
+   const el=l._path;if(el&&(el.style.display==='none'||getComputedStyle(el).visibility==='hidden'))continue;
+   g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();
+   if(l instanceof L.CircleMarker){const[x,y]=pt(l.getLatLng());g.arc(x,y,(l._radius||o.radius||8)*k,0,2*Math.PI)}
+   else{const rs=[];anillos(l.getLatLngs(),rs);const cerrado=l instanceof L.Polygon;
+    rs.forEach(a=>{a.forEach((ll,i)=>{const[x,y]=pt(ll);i?g.lineTo(x,y):g.moveTo(x,y)});if(cerrado)g.closePath()})}
+   const poli=l instanceof L.Polygon||l instanceof L.CircleMarker;
+   if(poli&&o.fill!==false&&(o.fillOpacity??.2)>0){g.globalAlpha=o.fillOpacity??.2;g.fillStyle=o.fillColor||o.color;g.fill('evenodd')}
+   if(o.stroke!==false&&(o.opacity??1)>0){g.globalAlpha=o.opacity??1;g.strokeStyle=o.color||'#3388ff';g.lineWidth=(o.weight??3)*k;g.lineJoin='round';
+    if(o.dashArray)g.setLineDash(String(o.dashArray).split(/[ ,]+/).map(x=>x*k));g.stroke()}
+   g.restore()}
+ }
  async function imagenVista(){const H=window.html2canvas;
   const m=document.getElementById('map'),r=m.getBoundingClientRect();
-  const cm=await H(m,{useCORS:true,backgroundColor:'#dfe7ee',scale:2,logging:false,width:r.width,height:r.height,
-    onclone:d=>{ // Leaflet coloca todo con translate3d; html2canvas lo desplaza al estar el mapa movido: se pasa a left/top.
-     d.querySelectorAll('#map [style*="translate3d"]').forEach(e=>{const s=e.style.transform,m=s.match(/translate3d\(\s*([-\d.]+)px,\s*([-\d.]+)px/);
-      if(!m||/scale\((?!1\))/.test(s))return;e.style.transform=s.replace(/translate3d\([^)]*\)/,'').replace(/scale\(1\)/,'').trim()||'none';
-      e.style.left=(parseFloat(e.style.left)||0)+ +m[1]+'px';e.style.top=(parseFloat(e.style.top)||0)+ +m[2]+'px'})},
-    ignoreElements:e=>e.classList&&(e.classList.contains('leaflet-control-container')||e.classList.contains('map-overlay-legend'))||(e.tagName||'').toLowerCase()==='svg'&&!!e.closest('.leaflet-overlay-pane')});
-  // html2canvas no dibuja la capa SVG de Leaflet (círculos de oleaje): se pintan aquí con su posición real en el mapa.
-  try{const M=window.TONALA_MAP,g=cm.getContext('2d'),k=cm.width/r.width;
-   if(M&&window.L)M.eachLayer(l=>{if(!(l instanceof L.CircleMarker)||!l._map)return;const o=l.options,p=M.latLngToContainerPoint(l.getLatLng());
-    g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.arc(p.x*k,p.y*k,(l._radius||o.radius||8)*k,0,2*Math.PI);
-    if(o.fill!==false){g.globalAlpha=o.fillOpacity??.2;g.fillStyle=o.fillColor||o.color;g.fill()}
-    if(o.stroke!==false){g.globalAlpha=o.opacity??1;g.strokeStyle=o.color;g.lineWidth=(o.weight||3)*k;if(o.dashArray)g.setLineDash(String(o.dashArray).split(/[ ,]+/).map(x=>x*k));g.stroke()}
-    g.restore()})}catch(e){console.warn('círculos',e)}
+  const base={useCORS:true,scale:2,logging:false,width:r.width,height:r.height,onclone:sinTraslado};
+  // 1) Fondo: mapa base y capas de imagen (isoyetas, isotermas), sin SVG, marcadores ni etiquetas.
+  const cm=await H(m,{...base,backgroundColor:'#dfe7ee',
+    ignoreElements:e=>cls(e).contains('leaflet-control-container')||cls(e).contains('map-overlay-legend')||esArriba(e)||esSvg(e)&&!!e.closest('.leaflet-pane')});
+  // 2) Capas vectoriales activas (subcuencas, zonas SMN, círculos de oleaje, etc.).
+  try{vectores(cm,r)}catch(e){console.warn('vectores',e)}
+  // 3) Marcadores y etiquetas encima, con fondo transparente.
+  try{const cs=await H(m,{...base,backgroundColor:null,onclone:d=>{sinTraslado(d);const mm=d.getElementById('map');if(mm)mm.style.background='transparent'},
+     ignoreElements:e=>cls(e).contains('leaflet-control-container')||cls(e).contains('map-overlay-legend')||cls(e).contains('leaflet-tile-pane')||
+      cls(e).contains('leaflet-overlay-pane')||esSvg(e)||(cls(e).contains('leaflet-pane')&&!cls(e).contains('leaflet-map-pane')&&!esArriba(e))});
+   const g=cm.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cs,0,0,cm.width,cm.height);g.restore()}catch(e){console.warn('marcadores',e)}
   const ancho=Math.max(Math.round(r.width),560);
   const st=document.createElement('div');st.style.cssText='position:absolute;left:0;top:0;z-index:-99999;background:#fff;padding:12px;width:'+ancho+'px;font-family:'+F+';color:#173a66';
   const corte=(document.getElementById('statusText')?.textContent||'').trim();
