@@ -70,6 +70,11 @@
   const fila=document.createElement('div');fila.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-start;font-size:13px';
   const iso=document.getElementById('leyendaIsoyetas');
   if(iso&&iso.offsetParent!==null&&iso.textContent.trim()){const c=limpiar(iso.cloneNode(true));c.style.cssText+=';flex:1 1 260px;border:1px solid #c9d3dc;border-radius:6px;padding:8px;background:#fff';fila.appendChild(c)}
+  // 21-dic-2026: leyenda de la lluvia pronosticada por cuenca (modelo), si está encendida.
+  const cmd=document.getElementById('leyendaCuencasModelo');
+  if(cmd&&cmd.querySelector('#chkCuencasModelo')?.checked){const sel=cmd.querySelector('#diaCuencasModelo');const c=document.createElement('div');
+   c.style.cssText='flex:1 1 260px;border:1px solid #c9d3dc;border-radius:6px;padding:8px;background:#fff;font-family:'+F;
+   c.innerHTML='<b>Lluvia pronosticada por cuenca (modelo) · '+(sel?.selectedOptions?.[0]?.textContent||'')+'</b>'+(cmd.querySelector('.cm-det')?.innerHTML||'');fila.appendChild(c)}
   const sim=document.querySelector('.map-overlay-legend');
   if(sim){const c=limpiar(sim.cloneNode(true));c.style.cssText+=';flex:1 1 260px;border:1px solid #c9d3dc;border-radius:6px;padding:8px;background:#fff';fila.appendChild(c)}
   st.appendChild(fila);
