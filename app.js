@@ -593,12 +593,19 @@ const displayedRains=rains;
    (filtered.some(a=>a.win==="hoyc")?tabla("CONAGUA sin reporte desde las 18:00 (lluvia mínima; se completa con el reporte de las 6:00)",filtered.filter(a=>a.win==="hoyc"),""):"")+
    tabla((()=>{const ts=filtered.filter(a=>a.type!=="Lluvia"&&Number.isFinite(a.tlec)).map(a=>a.tlec);return ts.length?`Ríos (lectura del ${fhV(new Date(Math.max(...ts)))} h)`:"Ríos"})(),filtered.filter(a=>a.type!=="Lluvia"),"Sin ríos con señal de atención.");
  document.getElementById("statusText").textContent=document.documentElement.classList.contains("en-iframe")?"":"Datos del Modelo Hidrológico AMH-TAB · niveles: "+(()=>{let u="";(Array.isArray(levels)?levels:[]).forEach(r=>{const v=r.ultima_actualizacion_real||r.fecha_hora||"";if(v>u)u=v});return u?u.slice(8,10)+"/"+u.slice(5,7)+" "+u.slice(11,16):"s/d"})()+" (última lectura real) · consultado "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",timeZone:"America/Mexico_City"});
+ // 21-dic-2026 (Gilberto): "recupera la capa del pronóstico SMN de las cuencas": al recargar volvía a «Oculto». Ahora recuerda la ventana
+ // elegida y, si nunca se eligió, abre en la ventana con más lluvia del aviso SMN (las zonas sólo se pintan si superan 50 mm).
+ try{const sel=document.getElementById("forecastWindow"),g=localStorage.getItem("mapaSMNventana");
+  if(sel&&!sel.dataset.auto){sel.dataset.auto="1";
+   const V=latestForecastData?.smn96?.ventanas||{},mx=w=>Math.max(0,...Object.values(V[w]||{}).map(v=>Number(v?.max_mm)||0));
+   if(g&&[...sel.options].some(o=>o.value===g))sel.value=g;
+   else{const w=["0-24","24-48","48-72","72-96"].filter(k=>V[k]).sort((a,b)=>mx(b)-mx(a))[0];if(w&&mx(w)>0)sel.value=w}}}catch(e){}
  await renderForecast();
  }
 document.getElementById("showLevels").addEventListener("change",e=>e.target.checked?levelLayer.addTo(map):map.removeLayer(levelLayer));
 document.getElementById("showRain").addEventListener("change",e=>e.target.checked?rainLayer.addTo(map):map.removeLayer(rainLayer));
 document.getElementById("showUpstream").addEventListener("change",e=>e.target.checked?upstreamLayer.addTo(map):map.removeLayer(upstreamLayer));
-document.getElementById("forecastWindow").addEventListener("change",()=>{renderForecast();});
+document.getElementById("forecastWindow").addEventListener("change",e=>{try{localStorage.setItem("mapaSMNventana",e.target.value)}catch(_){}renderForecast();});
 setTimeout(()=>map.invalidateSize(true),250);window.addEventListener("resize",()=>map.invalidateSize(false));
 
 // ---- 15-dic-2026: formato uniforme de "Datos relevantes" ----

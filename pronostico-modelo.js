@@ -13,13 +13,13 @@
  const corto=r=>String(r).replace(/^Río\s+/,'río ').replace(/\s*·\s*/,' (').replace(/$/,')').replace('(cuenca libre (Samaria))','cuenca libre (Samaria)').replace('Peñitas (','Peñitas · ');
  const NOMBRE=r=>/Tacotalpa/.test(r)?'Tacotalpa':/Teapa/.test(r)?'Teapa':/Pichucalco/.test(r)?'Pichucalco':/Puyacatengo/.test(r)?'Puyacatengo':/La Sierra/.test(r)?'La Sierra':/Tulij/.test(r)?'Tulijá':/Puxcat/.test(r)?'Puxcatán':/Peñitas/.test(r)?'Peñitas (libre)':'';
  // Las cuencas de Teapa, Pichucalco y Puyacatengo son chicas y vecinas: a escala estatal las etiquetas se separan hacia fuera.
- const DIR={Pichucalco:['left',[-14,8]],Teapa:['bottom',[0,22]],Puyacatengo:['right',[16,-6]],'La Sierra':['top',[0,-10]],'Puxcatán':['right',[10,-14]]};
+ const DIR={Pichucalco:['left',[-14,8]],Teapa:['bottom',[0,22]],Puyacatengo:['right',[16,-6]],'La Sierra':['top',[0,-10]]};
  const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
  const diaTxt=f=>{const d=new Date(f+'T12:00:00');return DIAS[d.getDay()]+' '+d.getDate()};
  let ON=true,DIA=null,capa=null,GEO=null,LL=null,cargando=false;
  try{ON=localStorage.getItem('mapaCuencasModelo')!=='0'}catch(_){}
  async function cargar(){if(cargando)return;cargando=true;
-  try{const [g,m]=await Promise.all([fetch('data/cuencas-modelo.geojson?v=2').then(r=>r.ok?r.json():null),
+  try{const [g,m]=await Promise.all([fetch('data/cuencas-modelo.geojson?v=3').then(r=>r.ok?r.json():null),
     fetch(BASE+'/data/modelo_rubio/latest.json?t='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(r=>r.ok?r.json():null)]);
    GEO=g;LL=m?.lluvia_diaria||null}catch(e){console.warn('cuencas modelo',e)}finally{cargando=false}}
  function diaDefecto(){const ds=LL?.dias||[];if(!ds.length)return null;
@@ -33,7 +33,8 @@
   if(!M.getPane('cuencasModeloPane')){M.createPane('cuencasModeloPane');M.getPane('cuencasModeloPane').style.zIndex=455}
   capa=L.geoJSON(GEO,{pane:'cuencasModeloPane',
    style:f=>{const d=dato(f.properties.rio),c=d?clase(d.mm):null;
-    return{color:c?c[1]:'#4a5a6a',weight:2.2,dashArray:'6 4',opacity:.95,fill:true,fillColor:c?c[1]:'#ffffff',fillOpacity:c?.32:0}},
+    // sin lluvia (< 0.1 mm): contorno blanco grueso y relleno tenue, para que la cuenca se vea marcada también sobre el satélite (Gilberto, 21-dic)
+    return c?{color:c[1],weight:2.2,dashArray:'6 4',opacity:.95,fill:true,fillColor:c[1],fillOpacity:.32}:{color:'#ffffff',weight:2.8,dashArray:'6 4',opacity:1,fill:true,fillColor:'#ffffff',fillOpacity:.18}},
    onEachFeature:(f,l)=>{const d=dato(f.properties.rio),r=f.properties.rio;
     const t=d?(Math.round(d.mm)+' mm'+(d.horas<24?' ('+d.horas+' h)':'')):'s/d';
     l.bindTooltip(corto(r)+': '+t+' el '+diaTxt(DIA)+(d&&clase(d.mm)?' · '+clase(d.mm)[2]:'')+'<br><small>Pronóstico: '+FUENTE(r)+' · '+(f.properties.forma||'')+'</small>',{sticky:true});
