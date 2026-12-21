@@ -11,12 +11,15 @@
  const CL=[[250,'#7b2cbf','Extraordinaria'],[150,'#d7191c','Torrencial'],[75,'#f28c00','Intensa'],[50,'#f2c500','Muy fuerte'],[25,'#41ab5d','Fuerte'],[5,'#6baed6','Chubascos'],[0.1,'#c6dbef','Aislada']];
  const clase=mm=>CL.find(c=>mm>=c[0])||null;
  const corto=r=>String(r).replace(/^Río\s+/,'río ').replace(/\s*·\s*/,' (').replace(/$/,')').replace('(cuenca libre (Samaria))','cuenca libre (Samaria)').replace('Peñitas (','Peñitas · ');
+ const NOMBRE=r=>/Tacotalpa/.test(r)?'Tacotalpa':/Teapa/.test(r)?'Teapa':/Pichucalco/.test(r)?'Pichucalco':/Puyacatengo/.test(r)?'Puyacatengo':/La Sierra/.test(r)?'La Sierra':/Tulij/.test(r)?'Tulijá':/Puxcat/.test(r)?'Puxcatán':/Peñitas/.test(r)?'Peñitas (libre)':'';
+ // Las cuencas de Teapa, Pichucalco y Puyacatengo son chicas y vecinas: a escala estatal las etiquetas se separan hacia fuera.
+ const DIR={Pichucalco:['left',[-14,8]],Teapa:['bottom',[0,22]],Puyacatengo:['right',[16,-6]],'La Sierra':['top',[0,-10]],'Puxcatán':['right',[10,-14]]};
  const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
  const diaTxt=f=>{const d=new Date(f+'T12:00:00');return DIAS[d.getDay()]+' '+d.getDate()};
  let ON=true,DIA=null,capa=null,GEO=null,LL=null,cargando=false;
  try{ON=localStorage.getItem('mapaCuencasModelo')!=='0'}catch(_){}
  async function cargar(){if(cargando)return;cargando=true;
-  try{const [g,m]=await Promise.all([fetch('data/cuencas-modelo.geojson?v=1').then(r=>r.ok?r.json():null),
+  try{const [g,m]=await Promise.all([fetch('data/cuencas-modelo.geojson?v=2').then(r=>r.ok?r.json():null),
     fetch(BASE+'/data/modelo_rubio/latest.json?t='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(r=>r.ok?r.json():null)]);
    GEO=g;LL=m?.lluvia_diaria||null}catch(e){console.warn('cuencas modelo',e)}finally{cargando=false}}
  function diaDefecto(){const ds=LL?.dias||[];if(!ds.length)return null;
@@ -34,7 +37,10 @@
    onEachFeature:(f,l)=>{const d=dato(f.properties.rio),r=f.properties.rio;
     const t=d?(Math.round(d.mm)+' mm'+(d.horas<24?' ('+d.horas+' h)':'')):'s/d';
     l.bindTooltip(corto(r)+': '+t+' el '+diaTxt(DIA)+(d&&clase(d.mm)?' · '+clase(d.mm)[2]:'')+'<br><small>Pronóstico: '+FUENTE(r)+' · '+(f.properties.forma||'')+'</small>',{sticky:true});
-    if(d&&d.mm>=5){const c=l.getBounds().getCenter();l._etq=L.tooltip({permanent:true,direction:'center',className:'etq-cuenca-modelo',pane:'tooltipPane'}).setLatLng(c).setContent(Math.round(d.mm)+' mm')}}});
+    // 21-dic-2026: etiqueta con nombre corto, en un punto interior de la cuenca (no el centro del rectángulo), para que Teapa,
+    // Pichucalco y Puyacatengo no se encimen; también se rotula con 0 mm para que no parezca que falta el dato.
+    if(d){const e=f.properties.etq,c=e?L.latLng(e[0],e[1]):l.getBounds().getCenter();
+     const dir=DIR[NOMBRE(r)]||['center',[0,0]];l._etq=L.tooltip({permanent:true,direction:dir[0],offset:dir[1],className:'etq-cuenca-modelo',pane:'tooltipPane'}).setLatLng(c).setContent(NOMBRE(r)+' '+Math.round(d.mm)+' mm'+(d.horas<24?'*':''))}}});
   capa.eachLayer(l=>{if(l._etq)capa.addLayer(l._etq)});
   capa.addTo(M)}
  function leyenda(){let el=document.getElementById('leyendaCuencasModelo');if(!el)return;
