@@ -56,10 +56,16 @@
   const c=L.control({position:'topright'});
   c.onAdd=()=>{const d=L.DomUtil.create('div','cuencas-modelo-op');d.id='leyendaCuencasModelo';
    d.style.cssText='background:#fff;padding:6px 9px;border-radius:6px;font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35);max-width:330px;color:#173a66';
-   d.innerHTML='<label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:700"><input id="chkCuencasModelo" type="checkbox" style="width:auto;margin:0;padding:0"'+(ON?' checked':'')+'> Lluvia pronosticada por cuenca (modelo)</label>'+
-    '<label style="display:flex;align-items:center;gap:6px;margin:3px 0 0">Día <select id="diaCuencasModelo" style="padding:1px 4px;font-size:12px"></select></label>'+
-    '<details class="cm-plegable"'+(innerWidth>=700?' open':'')+'><summary style="cursor:pointer;color:#2b6a8a;margin-top:2px">Escala y fuentes</summary><div class="cm-det"></div></details>';
+   // 21-dic-2026 (Gilberto): minimizable como las demás ventanas del mapa (botón − / +; se recuerda).
+   d.innerHTML='<div style="display:flex;align-items:center;gap:6px"><label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:700;flex:1"><input id="chkCuencasModelo" type="checkbox" style="width:auto;margin:0;padding:0"'+(ON?' checked':'')+'> Lluvia pronosticada por cuenca (modelo)</label>'+
+    '<button type="button" class="cm-min" title="Minimizar" style="border:1px solid #9fb3c8;background:#fff;color:#173a66;border-radius:5px;width:22px;height:20px;line-height:16px;padding:0;font:700 14px sans-serif;cursor:pointer">−</button></div>'+
+    '<div class="cm-cuerpo"><label style="display:flex;align-items:center;gap:6px;margin:3px 0 0">Día <select id="diaCuencasModelo" style="padding:1px 4px;font-size:12px"></select></label>'+
+    '<details class="cm-plegable"'+(innerWidth>=700?' open':'')+'><summary style="cursor:pointer;color:#2b6a8a;margin-top:2px">Escala y fuentes</summary><div class="cm-det"></div></details></div>';
    L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+   const cuerpo=d.querySelector('.cm-cuerpo'),bm=d.querySelector('.cm-min');
+   const minim=v=>{cuerpo.style.display=v?'none':'';bm.textContent=v?'+':'−';bm.title=v?'Mostrar':'Minimizar';try{localStorage.setItem('mapaCuencasModeloMin',v?'1':'0')}catch(_){}};
+   let MIN=false;try{MIN=localStorage.getItem('mapaCuencasModeloMin')==='1'}catch(_){}minim(MIN);
+   bm.addEventListener('click',()=>{MIN=!MIN;minim(MIN)});
    d.querySelector('#chkCuencasModelo').addEventListener('change',e=>{ON=e.target.checked;try{localStorage.setItem('mapaCuencasModelo',ON?'1':'0')}catch(_){}pintar()});
    d.querySelector('#diaCuencasModelo').addEventListener('change',e=>{DIA=e.target.value;pintar()});return d};
   c.addTo(M)}
