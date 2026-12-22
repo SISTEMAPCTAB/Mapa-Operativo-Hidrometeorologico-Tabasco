@@ -63,8 +63,9 @@
     '<details class="cm-plegable"'+(innerWidth>=700?' open':'')+'><summary style="cursor:pointer;color:#2b6a8a;margin-top:2px">Escala y fuentes</summary><div class="cm-det"></div></details></div>';
    L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
    const cuerpo=d.querySelector('.cm-cuerpo'),bm=d.querySelector('.cm-min');
-   const minim=v=>{cuerpo.style.display=v?'none':'';bm.textContent=v?'+':'−';bm.title=v?'Mostrar':'Minimizar';try{localStorage.setItem('mapaCuencasModeloMin',v?'1':'0')}catch(_){}};
-   let MIN=false;try{MIN=localStorage.getItem('mapaCuencasModeloMin')==='1'}catch(_){}minim(MIN);
+   const CEL=innerWidth<700,KM=CEL?'mapaCuencasModeloMinCel':'mapaCuencasModeloMin'; // en el celular abre minimizada (Gilberto, 21-dic)
+   const minim=v=>{cuerpo.style.display=v?'none':'';bm.textContent=v?'+':'−';bm.title=v?'Mostrar':'Minimizar';try{localStorage.setItem(KM,v?'1':'0')}catch(_){}};
+   let MIN=CEL;try{const v=localStorage.getItem(KM);if(v!==null)MIN=v==='1'}catch(_){}minim(MIN);
    bm.addEventListener('click',()=>{MIN=!MIN;minim(MIN)});
    d.querySelector('#chkCuencasModelo').addEventListener('change',e=>{ON=e.target.checked;try{localStorage.setItem('mapaCuencasModelo',ON?'1':'0')}catch(_){}pintar()});
    d.querySelector('#diaCuencasModelo').addEventListener('change',e=>{DIA=e.target.value;pintar()});return d};

@@ -20,10 +20,12 @@ const t=setInterval(()=>{if(armar())clearInterval(t)},500);
 })();
 /* 29-nov-2026: leyenda de la superficie minimizable (se recuerda) y Simbología en columnas en pantallas anchas. */
 (()=>{'use strict';
-let min=false;try{min=localStorage.getItem('mapaLeyMin')==='1'}catch(e){}
+// 21-dic-2026 (Gilberto): en el celular la leyenda abre minimizada (sólo en el celular; en la computadora sigue como antes). Cada uno recuerda lo suyo.
+const CEL=innerWidth<700,KEY=CEL?'mapaLeyMinCel':'mapaLeyMin';
+let min=CEL;try{const v=localStorage.getItem(KEY);if(v!==null)min=v==='1'}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('.ley-min');if(!b)return;e.preventDefault();e.stopPropagation();min=!min;
- try{localStorage.setItem('mapaLeyMin',min?'1':'0')}catch(_){}aplicar()},true);
-function aplicar(){document.querySelectorAll('.iso-leyenda').forEach(el=>{el.classList.toggle('min',min);const b=el.querySelector('.ley-min');if(b){b.textContent=min?'+':'–';b.title=min?'Mostrar leyenda':'Minimizar'}})}
+ try{localStorage.setItem(KEY,min?'1':'0')}catch(_){}aplicar()},true);
+function aplicar(){document.body.classList.toggle('leyendas-min',min);document.querySelectorAll('.iso-leyenda').forEach(el=>{el.classList.toggle('min',min);const b=el.querySelector('.ley-min');if(b){b.textContent=min?'+':'–';b.title=min?'Mostrar leyenda':'Minimizar'}})}
 function simbologia(){const a=document.querySelector('.map-overlay-legend');if(!a||a.dataset.cols)return;a.dataset.cols='1';
  const subs=[...a.querySelectorAll(':scope > .map-overlay-sub')],grids=[...a.querySelectorAll(':scope > .legend-grid')];if(subs.length<2||grids.length<2)return;
  const cols=document.createElement('div');cols.className='simb-cols';
