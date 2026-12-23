@@ -360,6 +360,15 @@ function insRainRows(doc){
  });
 }
 
+// 22-dic-2026 (Gilberto): «sistemas que pueden provocar lluvia», resumido del texto OFICIAL del SMN (pronóstico especial por cuencas 96 h).
+const SISTEMAS_RX=[[/frente\s+fr[ií]o\s+(?:n[úu]m(?:ero)?\.?|no\.?|n\.?\s*[º°o])\s*(\d+)/gi,m=>'Frente Frío No. '+m[1]],[/frente\s+estacionario/gi,()=>'frente estacionario'],
+ [/masa\s+de\s+aire\s+(polar|[áa]rtic[oa]|fr[ií]a)/gi,m=>'masa de aire '+m[1].toLowerCase()],[/evento\s+de\s+[«"]?norte/gi,()=>'evento de norte'],
+ [/onda\s+tropical(?:\s+n[úu]m\.?\s*(\d+))?/gi,m=>'onda tropical'+(m[1]?' No. '+m[1]:'')],[/(hurac[áa]n|tormenta\s+tropical|depresi[óo]n\s+tropical)\s+([A-ZÁÉÍÓÚ][a-záéíóúñ]+)?/gi,m=>(m[1][0].toUpperCase()+m[1].slice(1).toLowerCase())+(m[2]?' '+m[2]:'')],
+ [/canal\s+de\s+baja\s+presi[óo]n/gi,()=>'canal de baja presión'],[/zona\s+de\s+baja\s+presi[óo]n|(?<!canal de )baja\s+presi[óo]n/gi,()=>'baja presión'],[/vaguada/gi,()=>'vaguada'],
+ [/corriente\s+en\s+chorro/gi,()=>'corriente en chorro'],[/(?:ingreso|entrada|aporte)\s+de\s+humedad/gi,()=>'ingreso de humedad'],[/(?:inestabilidad|circulaci[óo]n)\s+atmosf[ée]rica/gi,()=>'inestabilidad atmosférica']];
+function pintarSistemasSMN(p){const el=document.getElementById('sistemasSMN');if(!el)return;const s=p?.smn96,t=String(s?.resumen||'').replace(/\s+/g,' ').trim();if(!t){el.hidden=true;return}
+ const L=[];for(const [rx,f] of SISTEMAS_RX)for(const m of t.matchAll(rx)){const x=f(m);if(!L.includes(x))L.push(x)}
+ el.innerHTML='<b>Sistemas que pueden provocar lluvia:</b> '+esc(L.join(' · ')||'ver texto del SMN')+' <small title="'+esc(t)+'">(SMN, aviso '+esc(s.aviso||'s/d')+', '+esc(String(s.fecha||'').replace(/ del \d{4}\.?$/,''))+' '+esc(s.emision||'')+')</small>';el.hidden=false}
 async function load(){
  document.getElementById("statusText").textContent="Actualizando…";
 const goesP=fetchJSON(C.urls.goesLevels).catch(()=>null);
@@ -378,7 +387,7 @@ const goesP=fetchJSON(C.urls.goesLevels).catch(()=>null);
    document.getElementById("statusText").textContent="Lluvia CONAGUA: fuente temporalmente no disponible; se conserva la última visualización válida. Reintento automático cada 15 minutos.";
    return;
  }
- latestForecastData=publicSources;
+ latestForecastData=publicSources;try{pintarSistemasSMN(publicSources)}catch(e){}
  forecastMapping=mapping;
  if(geojson)forecastGeojson=geojson;
  const off=parseOfficial(f1),rains=[],rainsHoy=[],seenConagua=new Set(),staleHourly=new Set(),currentCycle=cycle08();
