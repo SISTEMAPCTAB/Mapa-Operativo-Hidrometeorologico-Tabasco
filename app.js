@@ -308,9 +308,14 @@ function levelObservedText(r){
 }
 // La fuente agrupa San Joaquín como «Ríos de la Sierra», pero su río específico es Pichucalco.
 function riverForStation(r){return norm(r?.estacion)==="san joaquin"?"Río Pichucalco":r?.rio||"s/d";}
+// 22-dic-2026 (Gilberto): lectura de la misma estación de CONAGUA vía satélite GOES cuando es más reciente que el boletín (Macuspana,
+// González, Boca del Cerro). Sólo informativa: no cambia color, NAMO ni Δ.
+function goesNivelMapa(r){const g=(window.GOES_NIVELES?.estaciones||[]).find(x=>norm(x.estacion)===norm(r.estacion));if(!g||!finite(g.nivel_m))return"";
+ const tg=Date.parse(g.hora_utc),to=Date.parse(r.ultima_actualizacion_real||r.fecha_hora||"");if(!(tg>to+20*60e3)||Date.now()-tg>3*3600e3)return"";
+ return `<br><small>${fmt(g.nivel_m)} m a las ${new Date(tg).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"America/Mexico_City"})} · GOES CONAGUA (satélite, sin validar)</small>`}
 function popupLevel(r,off,sev,rain){
  return `<div class="popup-title">${esc(r.estacion)}</div><div class="popup-grid">
- <b>Río</b><span>${esc(riverForStation(r))}</span><b>Nivel</b><span>${fmt(r.ultimo_nivel)} m</span>
+ <b>Río</b><span>${esc(riverForStation(r))}</span><b>Nivel</b><span>${fmt(r.ultimo_nivel)} m${goesNivelMapa(r)}</span>
  <b>Lectura real</b><span>${esc(levelObservedText(r))}</span>
  <b>Tendencia</b><span>${esc(r.tendencia||"s/d")}<br><small>calculada por el Modelo Hidrológico AMH-TAB con las lecturas de las últimas 6–24 h (no la publica CONAGUA)</small></span>
  <b>Δ reporte anterior</b><span>${fmt(r.delta_reporte)} m · desde la lectura válida previa</span>
@@ -357,10 +362,12 @@ function insRainRows(doc){
 
 async function load(){
  document.getElementById("statusText").textContent="Actualizando…";
+const goesP=fetchJSON(C.urls.goesLevels).catch(()=>null);
  const [levels,rainCon,climaCon,sihRain,weather,extra,f1,insRain,insLevels,publicSources,mapping,geojson]=await Promise.all([
    fetchJSON(C.urls.levels),fetchJSON(C.urls.rainConagua),fetchJSON(C.urls.climaConagua),fetchJSON(C.urls.sihRain),fetchJSON(C.urls.weather),fetchJSON(C.urls.weatherExtra),
    fetchText(C.urls.fuente1),fetchJSON(C.urls.insivumehRain),fetchJSON(C.urls.insivumehLevels),fetchJSON(C.urls.publicSources),fetchJSON(C.urls.forecastMapping),Promise.resolve(forecastGeojson)
  ]);
+ window.GOES_NIVELES=await goesP;
  // 30-nov-2026: WeatherLink nuevas en revisión (en_prueba) no entran al mapa hasta validarse
  if(extra&&Array.isArray(extra.stations))extra.stations=extra.stations.filter(s=>!s.en_prueba);
  // 30-nov-2026: el contorno de subcuencas (estático) ya no detiene la carga del mapa: se pide una vez, en paralelo y con caché del navegador.
