@@ -30,7 +30,7 @@ async function cargarD08(){
  // punto quede la lectura mayor (CONAGUA o GOES). Cuentan como lectura fresca (igual que WeatherLink).
  GOESL=[];{const est0=window.MAP_CONFIG?.stations||{};for(const r of (g?.estaciones||[])){const t=Date.parse(r.hasta_utc||'');if(!(Date.now()-t<=3*3600e3))continue;
    const base=String(r.estacion).replace(/\s*\(.*\)\s*$/,''),hit=Object.entries(est0).find(([k])=>norm(k)===norm(base));const pp=hit?hit[1]:[+r.latitude,+r.longitude];
-   GOESL.push({nombre:r.estacion+' (GOES)',est:r.estacion,fuente:'CONAGUA por satélite (NOAA GOES)',d08:+r.lluvia_desde_08_mm,h24:r.lluvia_24h_mm==null?null:+r.lluvia_24h_mm,h1:r.lluvia_1h_mm,t:t,p:pp})}}
+   GOESL.push({nombre:r.estacion+' (GOES)',est:r.estacion,pre:!!r.prevalidada_satelite,fuente:'CONAGUA por satélite (NOAA GOES)'+(r.prevalidada_satelite?' · escala pre-validada con lluvia satelital':''),d08:+r.lluvia_desde_08_mm,h24:r.lluvia_24h_mm==null?null:+r.lluvia_24h_mm,h1:r.lluvia_1h_mm,t:t,p:pp})}}
  for(const r of GOESL){if(Number.isFinite(r.d08)&&r.d08>=0)P.push({nombre:r.nombre,fuente:r.fuente,mm:r.d08,p:r.p,wl:true})}
  for(const r of [...(w?.stations||[]),...(x?.stations||[])]){if(r.en_prueba||(window.wlCongelada&&window.wlCongelada(r)))continue;const v=r.accumulations_mm?.d08,age=Number(r.age_seconds);
   if(Number.isFinite(+v)&&Number.isFinite(+r.latitude)&&!(age>7200)){P.push({nombre:r.nombre,mm:+v,p:[+r.latitude,+r.longitude],wl:true});const t=Date.parse(r.observed_utc||'');if(t>ult)ult=t}}
@@ -103,7 +103,7 @@ function estacionesGoes(){
   const niv=n&&Number.isFinite(+n.nivel_m)&&Date.now()-Date.parse(n.hora_utc)<3*3600e3?'<br>Nivel: '+(+n.nivel_m).toFixed(2)+' m a las '+hm(Date.parse(n.hora_utc)):'';
   const ic=L.divIcon({className:'goes-icon',html:'<div style="width:11px;height:11px;transform:rotate(45deg);background:#7c3aed;border:2px solid #fff;box-shadow:0 0 0 1px #4c1d95"></div>',iconSize:[15,15],iconAnchor:[7,7]});
   return L.marker([+r.p[0]+0.012,+r.p[1]+0.012],{icon:ic,pane:'goesPane',keyboard:false})
-   .bindTooltip('<b>'+String(r.est).replace(/[<>&]/g,'')+' · GOES</b><br><small>Estación de CONAGUA vía satélite (NOAA GOES), sin validar</small><br>Lluvia desde las 8:00: '+f1(r.d08)+'<br>24 h: '+f1(r.h24)+' · última hora: '+f1(r.h1)+niv+'<br><small>Dato hasta las '+hm(r.t)+'</small>',{direction:'top'})});
+   .bindTooltip('<b>'+String(r.est).replace(/[<>&]/g,'')+' · GOES</b><br><small>Estación vía satélite (NOAA GOES), sin validar'+(r.pre?'; escala pre-validada con lluvia satelital (IMERG/GSMaP)':'')+'</small><br>Lluvia desde las 8:00: '+f1(r.d08)+'<br>24 h: '+f1(r.h24)+' · última hora: '+f1(r.h1)+niv+'<br><small>Dato hasta las '+hm(r.t)+'</small>',{direction:'top'})});
  capaGoes=L.layerGroup(L_).addTo(map)}
 function pintar(){
  if(!map||!window.L)return;const P=puntos();
