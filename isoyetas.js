@@ -17,13 +17,21 @@ const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.sli
 const COL=CLASES.map(([u,c])=>[u,hex(c)]);
 let OP=.9,SUBC=false,capaSub=null,EST=false,capaEst=null;try{EST=localStorage.getItem('mapaEstLluvia')==='1'}catch(e){}
 try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
-let capa=null,firma='',activo=true,map=null,modo='h24',D08=[],d08hora=null;
+let capa=null,firma='',activo=true,map=null,modo='h24',D08=[],d08hora=null,GOESL=[];
+const G24=()=>GOESL.filter(r=>Number.isFinite(r.h24)).map(r=>({nombre:r.nombre,fuente:r.fuente,mm:r.h24,p:r.p}));
 // Acumulado desde las 8:00 (29-nov-2026, Gilberto): WeatherLink (campo d08, cada 30 min) + reporte horario CONAGUA (lluvia_hoy_desde_08_mm,
 // 6:00-18:00) del ciclo vigente. Se recarga cada 15 min.
 function inicioCiclo(){const ahora=new Date(),mx=new Date(ahora.getTime()-6*3600e3);const d=new Date(Date.UTC(mx.getUTCFullYear(),mx.getUTCMonth(),mx.getUTCDate(),14));if(mx.getUTCHours()<8)d.setUTCDate(d.getUTCDate()-1);return d}
 async function cargarD08(){
  const U=window.MAP_CONFIG?.urls||{},J=u=>u?fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):null;
- const [w,x,c]=await Promise.all([J(U.weather),J(U.weatherExtra),J(U.rainConagua)]);const ini=inicioCiclo(),P=[];let ult=0;
+ const [w,x,c,g]=await Promise.all([J(U.weather),J(U.weatherExtra),J(U.rainConagua),J(U.goesRain)]);const ini=inicioCiclo(),P=[];let ult=0;
+ // 22-dic-2026 (Gilberto: la lluvia GOES también sirve para las isoyetas aunque no cambie el modelo): 7 estaciones de CONAGUA por satélite
+ // (NOAA GOES, cada 10 min, también de noche). Con la coordenada del catálogo del mapa cuando la estación ya existe, para que en el mismo
+ // punto quede la lectura mayor (CONAGUA o GOES). Cuentan como lectura fresca (igual que WeatherLink).
+ GOESL=[];{const est0=window.MAP_CONFIG?.stations||{};for(const r of (g?.estaciones||[])){const t=Date.parse(r.hasta_utc||'');if(!(Date.now()-t<=3*3600e3))continue;
+   const base=String(r.estacion).replace(/\s*\(.*\)\s*$/,''),hit=Object.entries(est0).find(([k])=>norm(k)===norm(base));const pp=hit?hit[1]:[+r.latitude,+r.longitude];
+   GOESL.push({nombre:r.estacion+' (GOES)',fuente:'CONAGUA por satélite (NOAA GOES)',d08:+r.lluvia_desde_08_mm,h24:r.lluvia_24h_mm==null?null:+r.lluvia_24h_mm,p:pp})}}
+ for(const r of GOESL){if(Number.isFinite(r.d08)&&r.d08>=0)P.push({nombre:r.nombre,fuente:r.fuente,mm:r.d08,p:r.p,wl:true})}
  for(const r of [...(w?.stations||[]),...(x?.stations||[])]){if(r.en_prueba||(window.wlCongelada&&window.wlCongelada(r)))continue;const v=r.accumulations_mm?.d08,age=Number(r.age_seconds);
   if(Number.isFinite(+v)&&Number.isFinite(+r.latitude)&&!(age>7200)){P.push({nombre:r.nombre,mm:+v,p:[+r.latitude,+r.longitude],wl:true});const t=Date.parse(r.observed_utc||'');if(t>ult)ult=t}}
  const est=window.MAP_CONFIG?.stations||{};
@@ -37,12 +45,12 @@ async function cargarD08(){
    const hh=new Date(t).toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hour12:false});
    P.push({nombre:r.estacion+' (mínimo: CONAGUA hasta las '+hh+')',mm,p,minimo:true});continue}
   P.push({nombre:r.estacion,mm,p});if(t>ult)ult=t}
- D08=P;d08hora=ult||null;if(modo==='d08'){firma='';pintar()}
+ D08=P;d08hora=ult||null;firma='';pintar()
 }
 
 function puntos(){
  const vistos=new Map();
- for(const r of (modo==='d08'?D08:window.LLUVIA_24H_MAPA)||[]){
+ for(const r of (modo==='d08'?D08:[...(window.LLUVIA_24H_MAPA||[]),...G24()])){
   const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;
   if(EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
   const la=+r.p[0],lo=+r.p[1];if(!Number.isFinite(la)||!Number.isFinite(lo))continue;
@@ -76,7 +84,7 @@ function estaciones(){
  if(!EST||modo==='off')return;
  if(!map.getPane('estLluviaPane')){map.createPane('estLluviaPane');map.getPane('estLluviaPane').style.zIndex=480}
  const L_=[],vistos=new Set();
- for(const r of (modo==='d08'?D08:window.LLUVIA_24H_MAPA)||[]){
+ for(const r of (modo==='d08'?D08:[...(window.LLUVIA_24H_MAPA||[]),...G24()])){
   const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;if(EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
   const la=+r.p[0],lo=+r.p[1];if(!Number.isFinite(la)||!Number.isFinite(lo))continue;const id=la.toFixed(3)+','+lo.toFixed(3)+k;if(vistos.has(id))continue;vistos.add(id);
   let col='#ffffff';for(const [u,c] of CLASES)if(r.mm>=u)col=c;

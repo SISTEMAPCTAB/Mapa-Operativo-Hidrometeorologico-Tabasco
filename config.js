@@ -7,6 +7,7 @@ window.MAP_CONFIG={
     sihRain:"/Agente-Hidrometeorologico-Cloud/data/sih_lluvia/latest.json",
     weather:"/Agente-Hidrometeorologico-Cloud/data/weatherlink/latest.json",
     weatherExtra:"/Agente-Hidrometeorologico-Cloud/data/weatherlink/extra_latest.json",
+    goesRain:"/Agente-Hidrometeorologico-Cloud/data/goes_conagua/lluvia.json",
     fuente1:"/Agente-Hidrometeorologico-Cloud/data/latest/FUENTE1.txt",
     insivumehRain:"/Agente-Hidrometeorologico-Cloud/data/fuentes_publicas/insivumeh_automaticas.json",
     insivumehLevels:"/Agente-Hidrometeorologico-Cloud/data/fuentes_publicas/insivumeh_alto_hidro.json",
