@@ -5,7 +5,7 @@
 const BASE=(window.MAP_CONFIG?.sourceBase||'/Agente-Hidrometeorologico-Cloud')+'/data/oleaje/';
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hora=t=>{const d=new Date(t);return isNaN(d)?'s/d':d.toLocaleString('es-MX',{timeZone:'America/Mexico_City',weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};
-let map=null,capa=null,activo=true,D=null,R=null,V=null,WL=[];
+let map=null,capa=null,activo=true,D=null,R=null,V=null,WL=[],WLT=[],capaV=null,activoV=true;
 // 7-dic-2026 (Gilberto, V111gz): viento en el mismo punto: registrado (WeatherLink de la costa, la más cercana a <= 70 km y con menos de 2 h)
 // y pronosticado (ECMWF IFS a 10 m, data/modelo_rubio/viento_costa.json que publica el modelo cada hora).
 const RUMBO=d=>Number.isFinite(d)?['norte','nornoreste','noreste','estenoreste','este','estesureste','sureste','sursureste','sur','sursuroeste','suroeste','oestesuroeste','oeste','oestenoroeste','noroeste','nornoroeste'][Math.round(d/22.5)%16]:'';
@@ -13,7 +13,11 @@ const kmd=(a,b,c,d)=>Math.hypot((b-d)*111.32*Math.cos((a+c)/2*Math.PI/180),(a-c)
 async function cargar(){const J=u=>fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
  const U=window.MAP_CONFIG?.urls||{},MR=(window.MAP_CONFIG?.sourceBase||'/Agente-Hidrometeorologico-Cloud')+'/data/modelo_rubio/viento_costa.json';
  let w,x;[D,R,V,w,x]=await Promise.all([J(BASE+'latest.json'),J(BASE+'referencias.json'),J(MR),U.weather?J(U.weather):null,U.weatherExtra?J(U.weatherExtra):null]);
- WL=[...(w?.stations||[]),...(x?.stations||[])].filter(s=>Number.isFinite(+s.latitude)&&Number.isFinite(+s.wind_mph)&&!(+s.age_seconds>7200)&&/SEMAR|Capitan|Puerto/i.test(s.nombre||''));pintar()}   // sólo estaciones de costa (SEMAR)
+ const todas=[...(w?.stations||[]),...(x?.stations||[])];
+ // 24-dic-2026 (Gilberto): viento REGISTRADO de la costa de Tabasco como punto propio (SEMAR Dos Bocas), aunque no esté reciente (sale gris).
+ WLT=Object.values(todas.filter(s=>/SEMAR|Capitan|Puerto/i.test(s.nombre||'')&&+s.longitude>=-94.5&&+s.longitude<=-92.4&&+s.latitude>=18)
+  .reduce((o,s)=>{const k=s.uuid||s.nombre,t=e=>Date.parse(e.observed_utc||e.last_updated_at)||0;if(!o[k]||t(s)>t(o[k]))o[k]=s;return o},{}));   // misma estación en dos archivos: la lectura más reciente
+ WL=todas.filter(s=>Number.isFinite(+s.latitude)&&Number.isFinite(+s.wind_mph)&&!(+s.age_seconds>7200)&&/SEMAR|Capitan|Puerto/i.test(s.nombre||''));pintar();pintarViento()}   // sólo estaciones de costa (SEMAR)
 function vientoHTML(n,c){let h='';
  const s=WL.map(s=>[s,kmd(c[0],c[1],+s.latitude,+s.longitude)]).filter(([,d])=>d<=70).sort((a,b)=>a[1]-b[1])[0];
  if(s){const [e,d]=s,kmh=(+e.wind_mph*1.609).toFixed(0),dir=Number.isFinite(+e.wind_dir_deg)?' del '+RUMBO(+e.wind_dir_deg):'',raf=(+e.wind_gust_mph>+e.wind_mph)?', ráfaga '+(+e.wind_gust_mph*1.609).toFixed(0)+' km/h':'';
@@ -44,13 +48,35 @@ function pintar(){if(!map||!window.L)return;if(capa){map.removeLayer(capa);capa=
   const et=lejos?mxT[1].toFixed(1)+' m '+dia(mxT[0])+' ⚠':(mx?mx.Hs.toFixed(1)+' m':'s/d');
   g.push(L.circleMarker(c,{radius:8,color:lejos?col:'#fff',weight:lejos?3:2,dashArray:lejos?'3 3':null,fillColor:col,fillOpacity:lejos?.55:.95}).bindPopup(pop).bindTooltip(et,{permanent:true,direction:'right',offset:[8,0],className:'ola-et'}))}
  capa=L.layerGroup(g).addTo(map)}
+// 24-dic-2026 (Gilberto: "podría ir como un punto como el del oleaje"): punto de VIENTO REGISTRADO en la costa (SEMAR, Capitanía de Puerto
+// Dos Bocas, red WeatherLink). Flecha hacia donde sopla; color por la escala Beaufort (OMM): >= 62 km/h (fuerza 8, temporal) rojo,
+// >= 39 km/h (fuerza 6, viento fuerte) naranja, menor gris azulado; sin lectura de las últimas 2 h, gris. Pronóstico máximo 72 h: ECMWF del tramo más cercano.
+const MAR_V={'Tonalá':[18.245,-94.14],'Sánchez Magallanes':[18.33,-93.86],'Barra de Tupilco':[18.45,-93.44],'Chiltepec':[18.465,-93.1],'Frontera':[18.67,-92.66]};
+function pintarViento(){if(!map||!window.L)return;if(capaV){map.removeLayer(capaV);capaV=null}if(!activoV||!WLT.length)return;const g=[];
+ for(const e of WLT){const c=[+e.latitude,+e.longitude],viejo=!Number.isFinite(+e.wind_mph)||+e.age_seconds>7200;
+  const kmh=+e.wind_mph*1.609,raf=+e.wind_gust_mph*1.609,dir=+e.wind_dir_deg,hayDir=Number.isFinite(dir)&&e.wind_dir_deg!==null;
+  const col=viejo?'#9e9e9e':kmh>=62?'#c00000':kmh>=39?'#ff9500':'#455a64';
+  const fl=hayDir&&!viejo?'<svg width="22" height="22" viewBox="-11 -11 22 22" style="transform:rotate('+((dir+180)%360)+'deg)"><path d="M0,-9 L5,4 L0,1 L-5,4 Z" fill="#fff"/></svg>':'<span style="color:#fff;font:700 11px sans-serif">'+(viejo?'?':'·')+'</span>';
+  const ic=L.divIcon({className:'viento-pt',iconSize:[26,26],iconAnchor:[13,13],html:'<div style="width:26px;height:26px;border-radius:5px;background:'+col+';border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center">'+fl+'</div>'});
+  const tr=Object.entries(MAR_V).map(([n,p])=>[n,kmd(c[0],c[1],p[0],p[1])]).sort((a,b)=>a[1]-b[1])[0];
+  const vk=tr&&V?.tramos?Object.keys(V.tramos).find(k=>k.startsWith(tr[0])):null,m=vk?V.tramos[vk]?.max72:null;
+  const et=viejo?'viento s/d':kmh.toFixed(0)+' km/h'+(hayDir?' '+['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'][Math.round(dir/22.5)%16]:'');
+  const pop='<b>Viento registrado · '+esc(e.nombre)+'</b><br>'+(viejo?'Sin lectura en las últimas 2 h'+(e.observed_utc?' (última: '+esc(hora(e.observed_utc))+')':''):'Ahora: <b>'+kmh.toFixed(0)+' km/h</b>'+(hayDir?' del '+esc(RUMBO(dir)):'')+(raf>kmh?', ráfaga '+raf.toFixed(0)+' km/h':'')+'<br><small>Lectura: '+esc(hora(e.observed_utc||e.last_updated_at))+'</small>')+
+   (m?'<br>Pronóstico máximo 72 h ('+esc(vk)+'): <b>'+m[1].toFixed(0)+' km/h</b> del '+esc(RUMBO(m[2]))+(m[3]?', ráfaga '+m[3].toFixed(0)+' km/h':'')+' ('+esc(hora(m[0]))+') <small>ECMWF</small>':'')+
+   '<br><small>Viento a la altura del anemómetro de la estación (red WeatherLink). Color: escala Beaufort de la OMM.</small>';
+  g.push(L.marker(c,{icon:ic,zIndexOffset:500}).bindPopup(pop).bindTooltip(et,{permanent:true,direction:'left',offset:[-12,0],className:'ola-et'}))}
+ capaV=L.layerGroup(g).addTo(map)}
 function controles(){const ctl=document.querySelector('.controls');if(!ctl||document.getElementById('showOleaje'))return!!document.getElementById('showOleaje');
  const lb=document.createElement('label');lb.innerHTML='<input type="checkbox" id="showOleaje" checked> Oleaje';
  const ref=document.getElementById('showUpstream')?.closest('label');ref?ref.after(lb):ctl.prepend(lb);
  lb.querySelector('input').addEventListener('change',e=>{activo=e.target.checked;pintar()});
+ const lv=document.createElement('label');lv.innerHTML='<input type="checkbox" id="showViento" checked> Viento';lb.after(lv);
+ lv.querySelector('input').addEventListener('change',e=>{activoV=e.target.checked;pintarViento()});
  const simb=document.querySelector('.map-overlay-legend');if(simb&&!simb.querySelector('.ola-simb')){const d=document.createElement('div');d.className='map-overlay-row ola-simb';
-  d.innerHTML='<span><b>Oleaje (círculo, máximo 72 h):</b> <i class="ola-c" style="background:#c00000"></i> como el Frente Frío No. 2 o más · <i class="ola-c" style="background:#ff9500"></i> cerca (≥ 75 %) · <i class="ola-c" style="background:#607d8b"></i> menor · borde punteado y ⚠ = aviso anticipado (después de 72 h, puede cambiar)</span>';simb.appendChild(d)}
+  d.innerHTML='<span><b>Oleaje (círculo, máximo 72 h):</b> <i class="ola-c" style="background:#c00000"></i> como el Frente Frío No. 2 o más · <i class="ola-c" style="background:#ff9500"></i> cerca (≥ 75 %) · <i class="ola-c" style="background:#607d8b"></i> menor · borde punteado y ⚠ = aviso anticipado (después de 72 h, puede cambiar)</span>';simb.appendChild(d);
+  const v=document.createElement('div');v.className='map-overlay-row ola-simb';
+  v.innerHTML='<span><b>Viento registrado (cuadro con flecha hacia donde sopla):</b> <i class="ola-c" style="background:#c00000;border-radius:2px"></i> ≥ 62 km/h · <i class="ola-c" style="background:#ff9500;border-radius:2px"></i> ≥ 39 km/h · <i class="ola-c" style="background:#455a64;border-radius:2px"></i> menor · <i class="ola-c" style="background:#9e9e9e;border-radius:2px"></i> sin dato reciente (escala Beaufort, OMM)</span>';simb.appendChild(v)}
  return true}
-function inicio(){map=window.TONALA_MAP;if(!map||!window.L)return false;if(!controles())return false;pintar();return true}
+function inicio(){map=window.TONALA_MAP;if(!map||!window.L)return false;if(!controles())return false;pintar();pintarViento();return true}
 const t=setInterval(()=>{if(inicio())clearInterval(t)},700);cargar();setInterval(cargar,30*60e3);
 })();
