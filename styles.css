@@ -269,3 +269,6 @@ main{max-width:1500px;margin:auto;padding:14px}.summary{display:grid;grid-templa
 /* 21-dic-2026 (Gilberto): minimizada, la leyenda queda en una sola línea; en el celular también se oculta el recuadro de transparencia y capas. */
 .iso-leyenda.min .iso-modo{display:none!important}
 @media (max-width:700px){body.leyendas-min .iso-op{display:none}}
+
+/* 24-dic-2026 (Gilberto): raya horizontal en el mapa satelital en iPhone = hueco de 1 px entre filas de mosaicos; se enciman medio píxel. */
+.leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important}
