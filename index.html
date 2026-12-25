@@ -67,12 +67,13 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
       <aside id="forecastSummary" class="forecast-summary" aria-label="Resumen del pronóstico SMN"></aside>
       <aside class="map-overlay-legend" aria-label="Simbología del mapa">
         <div class="map-overlay-title">Simbología</div>
-        <div class="map-overlay-sub"><span class="legend-drop"></span><b>Gota = lluvia 24 h</b> <small>(día 08:00–08:00 de CONAGUA o 24 h corridas en tiempo real: GOES y WeatherLink)</small></div>
+        <div class="map-overlay-sub"><span class="legend-drop" style="background:#fff"></span><b>Gota = lluvia 24 h</b> <small>(día 08:00–08:00 de CONAGUA o 24 h corridas en tiempo real: GOES y WeatherLink)</small></div>
         <div class="legend-grid">
           <span class="legend-drop legend-sm" style="background:#f2d600"></span><span>Muy fuerte · 50.1–75 mm</span>
           <span class="legend-drop legend-sm" style="background:#f28c00"></span><span>Intensa · 75.1–150 mm</span>
           <span class="legend-drop legend-sm" style="background:#d62828"></span><span>Torrencial · 150.1–250 mm</span>
           <span class="legend-drop legend-sm" style="background:#6a2ca0"></span><span>Extraordinaria · &gt;250 mm</span>
+          <span style="display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:#46bef0;border:2px solid #7c3aed;justify-self:center"></span><span>Rombo con borde morado = estación GOES (satélite, tiempo real); relleno con la escala de las isoyetas y, desde 50.1 mm, con la de la gota; gris = sin dato</span>
         </div>
         <div class="map-overlay-sub"><span class="legend-triangle"></span><b>Triángulo = nivel de río</b></div>
         <div class="legend-grid">
@@ -134,5 +135,5 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
       });
     }
   </script>
-<script src="./isoyetas.js?v=27" defer></script><script src="./isotermas.js?v=7" defer></script><script src="./superficie.js?v=5" defer></script><script src="./oleaje.js?v=6" defer></script><script src="./diseno.js?v=20261208-5" defer></script></body>
+<script src="./isoyetas.js?v=28" defer></script><script src="./isotermas.js?v=7" defer></script><script src="./superficie.js?v=5" defer></script><script src="./oleaje.js?v=6" defer></script><script src="./diseno.js?v=20261208-5" defer></script></body>
 </html>

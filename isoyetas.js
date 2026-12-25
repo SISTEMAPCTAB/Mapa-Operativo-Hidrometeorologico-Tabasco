@@ -109,7 +109,9 @@ const AUTO_GOES=new Set([   // 24-dic-2026 (Gilberto, nota «Estaciones GOES act
 const baseNom=n=>String(n).replace(/\s*\(mínimo:.*$/,'');
 const esAuto=n=>AUTO_GOES.has(norm(baseNom(n)));
 // 24-dic-2026 (Gilberto): el rombo GOES toma el color de la intensidad de la lluvia (misma escala de las isoyetas); borde morado = GOES; gris = sin dato.
-const goesIcono=mm=>{let col='#cbd5e1';if(Number.isFinite(+mm)&&mm!==null&&+mm>=0){col='#ffffff';for(const [u,c] of CLASES)if(+mm>=u)col=c}
+const goesIcono=mm=>{let col='#cbd5e1';if(Number.isFinite(+mm)&&mm!==null&&+mm>=0){col='#ffffff';for(const [u,c] of CLASES)if(+mm>=u)col=c;
+  // 24-dic-2026 (Gilberto, «de acuerdo con la 2»): desde 50.1 mm el rombo usa la MISMA escala SMN de la gota, para que una estación no salga de dos colores
+  const x=+mm;if(x>50)col=x>250?'#6a2ca0':x>150?'#d62828':x>75?'#f28c00':'#f2d600'}
  return L.divIcon({className:'goes-icon',html:'<div style="width:11px;height:11px;transform:rotate(45deg);background:'+col+';border:2px solid #7c3aed;box-shadow:0 0 0 1px #fff"></div>',iconSize:[15,15],iconAnchor:[7,7]})};
 function estacionesGoes(){
  if(capaGoes){map.removeLayer(capaGoes);capaGoes=null}
