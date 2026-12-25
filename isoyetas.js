@@ -18,6 +18,7 @@ const COL=CLASES.map(([u,c])=>[u,hex(c)]);
 let OP=.9,SUBC=false,capaSub=null,EST=false,capaEst=null,GEST=true,capaGoes=null;try{GEST=localStorage.getItem('mapaGoes')!=='0'}catch(e){}try{EST=localStorage.getItem('mapaEstLluvia')==='1'}catch(e){}
 try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;window.MAPA_OP=OP;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
 let capa=null,firma='',activo=true,map=null,modo='h24',D08=[],d08hora=null,GOESL=[];
+// 25-dic-2026 (Gilberto): la capa 24 h usa el día cerrado 08-08 también en GOES, no 24 h corridas
 const G24=()=>GOESL.filter(r=>Number.isFinite(r.h24)).map(r=>({nombre:r.nombre,fuente:r.fuente,mm:r.h24,p:r.p}));
 // Acumulado desde las 8:00 (29-nov-2026, Gilberto): WeatherLink (campo d08, cada 30 min) + reporte horario CONAGUA (lluvia_hoy_desde_08_mm,
 // 6:00-18:00) del ciclo vigente. Se recarga cada 15 min.
@@ -30,7 +31,7 @@ async function cargarD08(){
  // punto quede la lectura mayor (CONAGUA o GOES). Cuentan como lectura fresca (igual que WeatherLink).
  GOESL=[];{const est0=window.MAP_CONFIG?.stations||{};for(const r of (g?.estaciones||[])){const t=Date.parse(r.hasta_utc||'');if(!(Date.now()-t<=3*3600e3))continue;
    const base=String(r.estacion).replace(/\s*\(.*\)\s*$/,''),hit=Object.entries(est0).find(([k])=>norm(k)===norm(base));const pp=hit?hit[1]:[+r.latitude,+r.longitude];
-   GOESL.push({nombre:r.estacion+' (GOES)',est:r.estacion,pre:!!r.prevalidada_satelite,fuente:'CONAGUA por satélite (NOAA GOES)'+(r.prevalidada_satelite?' · escala pre-validada con lluvia satelital':''),d08:+r.lluvia_desde_08_mm,h24:r.lluvia_24h_mm==null?null:+r.lluvia_24h_mm,h1:r.lluvia_1h_mm,t:t,p:pp})}}
+   GOESL.push({nombre:r.estacion+' (GOES)',est:r.estacion,pre:!!r.prevalidada_satelite,fuente:'CONAGUA por satélite (NOAA GOES)'+(r.prevalidada_satelite?' · escala pre-validada con lluvia satelital':''),d08:+r.lluvia_desde_08_mm,h24:r.lluvia_dia_cerrado_mm==null?null:+r.lluvia_dia_cerrado_mm,h1:r.lluvia_1h_mm,t:t,p:pp})}}
  for(const r of GOESL){if(Number.isFinite(r.d08)&&r.d08>=0)P.push({nombre:r.nombre,fuente:r.fuente,mm:r.d08,p:r.p,wl:true})}
  for(const r of [...(w?.stations||[]),...(x?.stations||[])]){if(r.en_prueba||(window.wlCongelada&&window.wlCongelada(r)))continue;const v=r.accumulations_mm?.d08,age=Number(r.age_seconds);
   if(Number.isFinite(+v)&&Number.isFinite(+r.latitude)&&!(age>7200)){P.push({nombre:r.nombre,mm:+v,p:[+r.latitude,+r.longitude],wl:true});const t=Date.parse(r.observed_utc||'');if(t>ult)ult=t}}
