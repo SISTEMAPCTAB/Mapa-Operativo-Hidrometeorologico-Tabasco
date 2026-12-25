@@ -10,7 +10,9 @@ const MARCO=[-94.6,15.6,-89.2,18.9]   // 1-dic-2026: incluye el alto Usumacinta 
 // 30-nov-2026 (Gilberto: "siguen muy diferentes"): misma escala de colores CONAGUA que el modelo (V111bw), desde 1 mm, y opacidad como la del modelo.
 const CLASES=[[1,'#83d2f0'],[5,'#46bef0'],[10,'#00a0e6'],[15,'#bdf0e1'],[20,'#7de6c8'],[25,'#32dba0'],[30,'#00d28b'],[35,'#fff5c8'],[40,'#ffeb95'],[45,'#fed74b'],[50,'#ffc801'],[55,'#fbdcc8'],[60,'#fbbe91'],[65,'#f5a664'],[70,'#f08328'],[80,'#fabebe'],[90,'#f97d7d'],[100,'#f94b4a'],[200,'#e1131d'],[300,'#f978c8'],[400,'#fa1a97'],[500,'#c80f74']];
 const ETIQ=CLASES.map(([u],i)=>CLASES[i+1]?u+'–'+CLASES[i+1][0]:'>'+u);
-const EXCLUIR=['mezcalapa','paredon','reforma','dos patrias','tapilula','comalcalco','dos montes','tres brazos','tepetitan','tenosique','blasillo','tulipan','playa de catazaja','paraiso','acala','igeofisica-m2','yaxha'];
+const EXCLUIR=['mezcalapa','paredon','reforma','dos patrias','tapilula','comalcalco','dos montes','tres brazos','tepetitan','tenosique','blasillo','tulipan','playa de catazaja','paraiso','acala','igeofisica-m2','yaxha',
+ // 25-dic-2026 (Gilberto): reporte horario con 0 en todas las lecturas del 25-nov al 25-dic (FF14 incluido) = no transmiten
+ 'el mango','el refugio','francisco i. madero','la lagartera','la pigua','los agaves','luis gil','nuevo xochimilco','oxiacaque','pantelho','san cipriano','san julian','sunuapa','tasajero','tecoluta','viejo mezcalapa','via corta','zacajitic'];
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s*\([^)]*\)/g,'').trim();
 const km=(a,b,c,d)=>{const kx=111.32*Math.cos((a+c)/2*Math.PI/180);return Math.hypot((b-d)*kx,(a-c)*110.57)};
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -53,7 +55,7 @@ function puntos(){
  const vistos=new Map();
  for(const r of (modo==='d08'?D08:[...(window.LLUVIA_24H_MAPA||[]),...G24()])){
   const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;
-  if(EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
+  if(!/\(goes\)$/.test(k)&&EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;   // las GOES decodificadas sí cuentan
   const la=+r.p[0],lo=+r.p[1];if(!Number.isFinite(la)||!Number.isFinite(lo))continue;
   const id=la.toFixed(3)+','+lo.toFixed(3);   // misma ubicación: se queda la lectura mayor
   if(!vistos.has(id)||vistos.get(id).v<r.mm)vistos.set(id,{la,lo,v:+r.mm});
@@ -88,7 +90,7 @@ function estaciones(){
  for(const r of (modo==='d08'?D08:[...(window.LLUVIA_24H_MAPA||[]),...G24()])){
   if(/\(GOES\)$/.test(r.nombre))continue; // 22-dic-2026: las GOES van en su propia capa
   if(GEST&&GOESL.some(g=>norm(g.est)===norm(baseNom(r.nombre))))continue; // 24-dic-2026: la estación ya va con su rombo GOES (dato satelital)
-  const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;if(EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
+  const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;if(!/\(goes\)$/.test(k)&&EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
   const la=+r.p[0],lo=+r.p[1];if(!Number.isFinite(la)||!Number.isFinite(lo))continue;const id=la.toFixed(3)+','+lo.toFixed(3)+k;if(vistos.has(id))continue;vistos.add(id);
   let col='#ffffff';for(const [u,c] of CLASES)if(r.mm>=u)col=c;
   L_.push(L.circleMarker([la,lo],{pane:'estLluviaPane',radius:4.5,color:'#334155',weight:1,fillColor:col,fillOpacity:1})
@@ -150,7 +152,7 @@ function leyenda(n,pint,mx){
   // 7-dic-2026 (Gilberto: en el celular "se desordenan los valores con los colores"): cada color lleva su propio valor (desde cuántos mm),
   // en una cuadrícula que se acomoda sola al ancho; antes los números iban en otra línea y se mostraban uno sí y uno no.
   '<div class="iso-cuad">'+CLASES.map(([u,c],i)=>'<span title="'+ETIQ[i]+' mm"><i style="background:'+c+'"></i>'+(CLASES[i+1]?u:'>'+u)+'</span>').join('')+'</div>'+
-  (pint===0?'<div class="iso-nada">Sin lluvia de 1 mm o más '+(modo==='d08'?'desde las 8:00':'en las últimas 24 h')+' (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><details class="iso-det"><summary>'+(n||'')+' estaciones · cómo se calcula</summary><small>Método del Modelo Hidrológico AMH-TAB: inverso de la distancia con fondo suave lejos de las estaciones. Desde 50 mm usa la escala de lluvia del SMN (la misma de las gotas). Aproximación: entre estaciones la lluvia real puede ser distinta.</small></details>';
+  (pint===0?'<div class="iso-nada">Sin lluvia de 1 mm o más '+(modo==='d08'?'desde las 8:00':'en el día cerrado 08:00–08:00')+' (máximo '+(Number.isFinite(mx)?mx.toFixed(1):'0')+' mm): no hay isoyetas que dibujar.</div>':'')+'</div><details class="iso-det"><summary>'+(n||'')+' estaciones · cómo se calcula</summary><small>Método del Modelo Hidrológico AMH-TAB: inverso de la distancia con fondo suave lejos de las estaciones. Desde 50 mm usa la escala de lluvia del SMN (la misma de las gotas). Aproximación: entre estaciones la lluvia real puede ser distinta.</small></details>';
 }
 /* Mapas base: Calles (OSM), Satelital (Esri), Relieve (OpenTopoMap), Híbrido (Esri + etiquetas) */
 const BASES={
