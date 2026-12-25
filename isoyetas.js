@@ -98,11 +98,14 @@ function estaciones(){
 // 24-dic-2026 (Gilberto: «todas las GOES deben tener el mismo indicativo»): las estaciones AUTOMÁTICAS del boletín de CONAGUA (** en el boletín) también
 // transmiten por GOES: van con el mismo rombo morado en la capa «Estaciones GOES», con su dato del reporte horario de CONAGUA cuando su lluvia no se
 // decodifica directo del satélite, y ya no como punto en «Estaciones de lluvia».
-const AUTO_GOES=new Set(['PEÑITAS','PLATANAR','MEZCALAPA','PTE. SOLIDARIDAD','PAREDON','HUIMANGUILLO (INIFAP)','PLATANAR','EL MANGO','SAN CIPRIANO','OXIACAQUE','TECOLUTA','REFORMA',
- 'MACAYO MARGEN IZQUIERDA','POSTA (PTE. LOS MONOS)','LA PIGUA','EL REFUGIO','DOS PATRIAS','LOS AGAVES','TAPILULA','FRANCISCO I. MADERO','NUEVO XOCHIMILCO','PANTELHO',
- 'SAN JULIÁN','LAGUNA SAN JULIÁN','LA LAGARTERA','SAN PEDRO NICHTACULUM','SUNUAPA','CHAPULTENANGO','ZACAJITIC','COMALCALCO','VÍA CORTA','DOS MONTES','RIO DE JANEIRO',
- 'LOS ÍDOLOS','TRES BRAZOS','TEPETITÁN','TENOSIQUE','TASAJERO','BLASILLO','ZANAPA','SÁNCHEZ MAGALLANEZ','PUENTE TONALÁ','PTE TONALA','LUIS GIL P. VHSA. (VIEJO MEZCALAPA)',
- 'VIEJO MEZCALAPA (PUENTE LIMÓN)','PLAYA DE CATAZAJA (EL CUYO)','JONUTA (CIUDAD)','JONUTA 2 (PUENTE)','EMILIANO ZAPATA (CHABLE)','BALANCÁN','BOCA DEL CERRO','RÍO GONZÁLEZ','PARAÍSO'].map(x=>norm(x)));
+const AUTO_GOES=new Set([   // 24-dic-2026 (Gilberto, nota «Estaciones GOES activas verificadas»): SÓLO automáticas del boletín cuya plataforma GOES
+ // transmite (recolector del modelo, último mensaje útil <= 48 h al 24-dic 17:17). Sin transmisión reciente (van como punto en «Estaciones de lluvia»):
+ // Mezcalapa, Paredón, San Cipriano, Oxiacaque, Tecoluta, La Pigua, El Refugio, Dos Patrias, Los Agaves, Tapilula, Nuevo Xochimilco, Pantelhó, San Julián,
+ // La Lagartera, Sunuapa, Comalcalco, Vía Corta, Dos Montes, Los Ídolos, Tres Brazos, Tepetitán, Tenosique, Tasajero, Blasillo, Puente Tonalá, Paraíso y
+ // los dos puentes del Viejo Mezcalapa.
+ 'PEÑITAS','PTE. SOLIDARIDAD','HUIMANGUILLO (INIFAP)','PLATANAR','EL MANGO','MACAYO MARGEN IZQUIERDA','POSTA (PTE. LOS MONOS)','FRANCISCO I. MADERO',
+ 'SAN PEDRO NICHTACULUM','CHAPULTENANGO','ZACAJITIC','RIO DE JANEIRO','SÁNCHEZ MAGALLANEZ','ZANAPA','PLAYA DE CATAZAJA (EL CUYO)','JONUTA (CIUDAD)',
+ 'JONUTA 2 (PUENTE)','EMILIANO ZAPATA (CHABLE)','BALANCÁN','BOCA DEL CERRO','RÍO GONZÁLEZ'].map(x=>norm(x)));
 const baseNom=n=>String(n).replace(/\s*\(mínimo:.*$/,'');
 const esAuto=n=>AUTO_GOES.has(norm(baseNom(n)));
 function estacionesGoes(){
