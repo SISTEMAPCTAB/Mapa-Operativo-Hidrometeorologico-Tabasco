@@ -648,7 +648,7 @@ const RIO_DR={"teapa":"río Teapa","puyacatengo":"río Puyacatengo","oxolotan":"
  "macuspana":"río Puxcatán (Macuspana)","salto de agua":"río Tulijá (Salto de Agua)","boca del cerro":"río Usumacinta (Boca del Cerro)","penitas":"río Mezcalapa (Peñitas)"};
 const nDR=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 function rioEstDR(s){return RIO_DR[nDR(s)]||nombreEstDR(s)}
-function ubicEstDR(s){const k=nDR(s).replace(/pte/,"puente").replace(/(pcivilchiapas|pcivil|inifap|obstb|conagua)/g,"").replace(/[^a-z0-9]/g,"");return UBIC_DR[k]?.texto||""}
+function ubicEstDR(s){s=String(s||"").replace(/\s*\(GOES\)\s*$/i,"");const k=nDR(s).replace(/pte/,"puente").replace(/(pcivilchiapas|pcivil|inifap|obstb|conagua)/g,"").replace(/[^a-z0-9]/g,"");return UBIC_DR[k]?.texto||""}
 function fuenteCorta(s){s=String(s||"");return /weatherlink/i.test(s)?"WeatherLink":/ocfs|frontera sur/i.test(s)?"CONAGUA OCFS":/sih/i.test(s)?"CONAGUA SIH":/conagua/i.test(s)?"CONAGUA":s}
 function periodoCorto(p){const m=String(p||"").match(/08:00 del (\d+ \w+) a las 08:00 del (\d+ \w+)/);return m?`${m[1]} 08:00 a ${m[2]} 08:00`:String(p||"")}
 fetch(MAP_CONFIG.urls.ubicaciones+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.estaciones){UBIC_DR=j.estaciones;try{load()}catch(e){}}}).catch(()=>{});
