@@ -16,7 +16,7 @@ const km=(a,b,c,d)=>{const kx=111.32*Math.cos((a+c)/2*Math.PI/180);return Math.h
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const COL=CLASES.map(([u,c])=>[u,hex(c)]);
 let OP=.9,SUBC=false,capaSub=null,EST=false,capaEst=null,GEST=true,capaGoes=null;try{GEST=localStorage.getItem('mapaGoes')!=='0'}catch(e){}try{EST=localStorage.getItem('mapaEstLluvia')==='1'}catch(e){}
-try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
+try{const o=+localStorage.getItem('mapaIsoOp');if(o>=.2&&o<=1)OP=o;window.MAPA_OP=OP;SUBC=localStorage.getItem('mapaSubc')==='1'}catch(e){}
 let capa=null,firma='',activo=true,map=null,modo='h24',D08=[],d08hora=null,GOESL=[];
 const G24=()=>GOESL.filter(r=>Number.isFinite(r.h24)).map(r=>({nombre:r.nombre,fuente:r.fuente,mm:r.h24,p:r.p}));
 // Acumulado desde las 8:00 (29-nov-2026, Gilberto): WeatherLink (campo d08, cada 30 min) + reporte horario CONAGUA (lluvia_hoy_desde_08_mm,
@@ -183,10 +183,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.iso-modo button
 function controles(){
  if(!document.getElementById('opIso')){
   const cc=L.control({position:'bottomleft'});cc.onAdd=()=>{const d=L.DomUtil.create('div','iso-op');d.style.cssText='background:#fff;padding:5px 8px;border-radius:4px;font:12px sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)';
-   d.innerHTML='<label style="display:flex;align-items:center;gap:6px;margin:0">Lluvia <input id="opIso" type="range" min="20" max="100" step="5" value="'+Math.round(OP*100)+'" style="width:110px;padding:0;margin:0"> <span id="opIsoT">'+Math.round(OP*100)+' %</span></label>'+
+   d.innerHTML='<label style="display:flex;align-items:center;gap:6px;margin:0" title="Opacidad de las capas de superficie y de pronóstico activas">Capas <input id="opIso" type="range" min="20" max="100" step="5" value="'+Math.round(OP*100)+'" style="width:110px;padding:0;margin:0"> <span id="opIsoT">'+Math.round(OP*100)+' %</span></label>'+
     '<label style="display:flex;align-items:center;gap:4px;margin:2px 0 0;cursor:pointer"><input id="estIso" type="checkbox" style="width:auto;margin:0;padding:0"'+(EST?' checked':'')+'> Estaciones de lluvia</label>'+'<label style="display:flex;align-items:center;gap:4px;margin:2px 0 0;cursor:pointer"><input id="goesIso" type="checkbox" style="width:auto;margin:0;padding:0"'+(GEST?' checked':'')+'> <span style="display:inline-block;width:8px;height:8px;background:#7c3aed;transform:rotate(45deg)"></span> Estaciones GOES (satélite)</label>'+'<label style="display:flex;align-items:center;gap:4px;margin:2px 0 0;cursor:pointer"><input id="subcIso" type="checkbox" style="width:auto;margin:0;padding:0"'+(SUBC?' checked':'')+'> Subcuencas</label>';
    L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
-   d.querySelector('#opIso').addEventListener('input',e=>{OP=e.target.value/100;d.querySelector('#opIsoT').textContent=e.target.value+' %';if(capa)capa.setOpacity(OP);try{localStorage.setItem('mapaIsoOp',OP)}catch(_){}});
+   d.querySelector('#opIso').addEventListener('input',e=>{OP=e.target.value/100;d.querySelector('#opIsoT').textContent=e.target.value+' %';if(capa)capa.setOpacity(OP);window.MAPA_OP=OP;window.dispatchEvent(new Event('mapa-opacidad'));try{localStorage.setItem('mapaIsoOp',OP)}catch(_){}});
    d.querySelector('#estIso').addEventListener('change',e=>{EST=e.target.checked;try{localStorage.setItem('mapaEstLluvia',EST?'1':'0')}catch(_){}estaciones()});
    d.querySelector('#goesIso').addEventListener('change',e=>{GEST=e.target.checked;try{localStorage.setItem('mapaGoes',GEST?'1':'0')}catch(_){}estacionesGoes()});
    d.querySelector('#subcIso').addEventListener('change',e=>{SUBC=e.target.checked;try{localStorage.setItem('mapaSubc',SUBC?'1':'0')}catch(_){}subcuencas()});return d};

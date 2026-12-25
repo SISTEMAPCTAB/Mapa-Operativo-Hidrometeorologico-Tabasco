@@ -175,7 +175,7 @@ function geojsonZoneLayer(name,color){
       color,
       weight:1.8,
       fillColor:color,
-      fillOpacity:.18,
+      fillOpacity:.18*(window.MAPA_OP??.9)/.9,
       opacity:.90
     }
   });
@@ -655,3 +655,5 @@ fetch(MAP_CONFIG.urls.ubicaciones+"?v="+Date.now(),{cache:"no-store"}).then(r=>r
 load();setInterval(load,15*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();
+// 24-dic-2026: la barra de opacidad del mapa también aplica al pronóstico SMN
+window.addEventListener('mapa-opacidad',()=>{try{forecastLayer.eachLayer(g=>{(g.eachLayer?g:{eachLayer:f=>f(g)}).eachLayer(l=>{if(l.setStyle&&l.options&&l.options.fill)l.setStyle({fillOpacity:.18*(window.MAPA_OP??.9)/.9})})})}catch(e){}});

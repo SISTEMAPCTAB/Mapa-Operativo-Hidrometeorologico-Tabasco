@@ -34,7 +34,7 @@ function pintar(){
   if(modo==='calor'){const rh=idw(EST,la,lo,p=>p.rh);if(rh===null)continue;v=hi(v,rh)}
   let col=null;for(const [u,h] of cl)if(v>=u)col=h;if(!col)continue;if(modo!=='calor'||v>=26.7)n++;const k=4*(i*nx+j);
   img.data[k]=parseInt(col.slice(1,3),16);img.data[k+1]=parseInt(col.slice(3,5),16);img.data[k+2]=parseInt(col.slice(5,7),16);img.data[k+3]=135}}
- g.putImageData(img,0,0);capa=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:.8,interactive:false}).addTo(map);leyenda(n);
+ g.putImageData(img,0,0);capa=L.imageOverlay(c.toDataURL(),[[S,W],[N,E]],{opacity:(window.MAPA_OP??.9)*.89,interactive:false}).addTo(map);leyenda(n);
 }
 function leyenda(n){
  let el=document.getElementById('leyendaIsotermas');
@@ -61,3 +61,6 @@ function inicio(){map=window.TONALA_MAP;if(!map||!window.L||!document.getElement
 const t=setInterval(()=>{if(inicio())clearInterval(t)},800);
 cargar();setInterval(cargar,15*60e3);
 })();
+
+// 24-dic-2026 (Gilberto: «la transparencia debe funcionar con cualquier capa activa»)
+window.addEventListener('mapa-opacidad',()=>{try{if(capa)capa.setOpacity((window.MAPA_OP??.9)*.89)}catch(e){}});

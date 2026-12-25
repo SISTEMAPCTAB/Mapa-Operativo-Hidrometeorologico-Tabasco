@@ -34,7 +34,7 @@
   capa=L.geoJSON(GEO,{pane:'cuencasModeloPane',
    style:f=>{const d=dato(f.properties.rio),c=d?clase(d.mm):null;
     // sin lluvia (< 0.1 mm): contorno blanco grueso y relleno tenue, para que la cuenca se vea marcada también sobre el satélite (Gilberto, 21-dic)
-    return c?{color:c[1],weight:2.2,dashArray:'6 4',opacity:.95,fill:true,fillColor:c[1],fillOpacity:.32}:{color:'#ffffff',weight:2.8,dashArray:'6 4',opacity:1,fill:true,fillColor:'#ffffff',fillOpacity:.18}},
+    return c?{color:c[1],weight:2.2,dashArray:'6 4',opacity:.95,fill:true,fillColor:c[1],fillOpacity:.32*(window.MAPA_OP??.9)/.9}:{color:'#ffffff',weight:2.8,dashArray:'6 4',opacity:1,fill:true,fillColor:'#ffffff',fillOpacity:.18}},
    onEachFeature:(f,l)=>{const d=dato(f.properties.rio),r=f.properties.rio;
     const t=d?(Math.round(d.mm)+' mm'+(d.horas<24?' ('+d.horas+' h)':'')):'s/d';
     l.bindTooltip(corto(r)+': '+t+' el '+diaTxt(DIA)+(d&&clase(d.mm)?' · '+clase(d.mm)[2]:'')+'<br><small>Pronóstico: '+FUENTE(r)+' · '+(f.properties.forma||'')+'</small>',{sticky:true});
@@ -76,3 +76,6 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(iniciar,800));else setTimeout(iniciar,800);
  setInterval(async()=>{await cargar();pintar()},15*60*1000);
 })();
+
+// 24-dic-2026: la barra de opacidad del mapa también aplica a esta capa
+window.addEventListener('mapa-opacidad',()=>{try{if(capa)capa.eachLayer(l=>{if(l.setStyle&&l.options.fill)l.setStyle({fillOpacity:.32*(window.MAPA_OP??.9)/.9})})}catch(e){}});
