@@ -98,7 +98,7 @@ function estaciones(){
 // 24-dic-2026 (Gilberto: «todas las GOES deben tener el mismo indicativo»): las estaciones AUTOMÁTICAS del boletín de CONAGUA (** en el boletín) también
 // transmiten por GOES: van con el mismo rombo morado en la capa «Estaciones GOES», con su dato del reporte horario de CONAGUA cuando su lluvia no se
 // decodifica directo del satélite, y ya no como punto en «Estaciones de lluvia».
-const AUTO_GOES=new Set(['PEÑITAS','MEZCALAPA','PTE. SOLIDARIDAD','PAREDON','HUIMANGUILLO (INIFAP)','PLATANAR','EL MANGO','SAN CIPRIANO','OXIACAQUE','TECOLUTA','REFORMA',
+const AUTO_GOES=new Set(['PEÑITAS','PLATANAR','MEZCALAPA','PTE. SOLIDARIDAD','PAREDON','HUIMANGUILLO (INIFAP)','PLATANAR','EL MANGO','SAN CIPRIANO','OXIACAQUE','TECOLUTA','REFORMA',
  'MACAYO MARGEN IZQUIERDA','POSTA (PTE. LOS MONOS)','LA PIGUA','EL REFUGIO','DOS PATRIAS','LOS AGAVES','TAPILULA','FRANCISCO I. MADERO','NUEVO XOCHIMILCO','PANTELHO',
  'SAN JULIÁN','LAGUNA SAN JULIÁN','LA LAGARTERA','SAN PEDRO NICHTACULUM','SUNUAPA','CHAPULTENANGO','ZACAJITIC','COMALCALCO','VÍA CORTA','DOS MONTES','RIO DE JANEIRO',
  'LOS ÍDOLOS','TRES BRAZOS','TEPETITÁN','TENOSIQUE','TASAJERO','BLASILLO','ZANAPA','SÁNCHEZ MAGALLANEZ','PUENTE TONALÁ','PTE TONALA','LUIS GIL P. VHSA. (VIEJO MEZCALAPA)',
@@ -119,6 +119,10 @@ function estacionesGoes(){
  for(const r of D08){const b=baseNom(r.nombre);if(!esAuto(b)||ya.has(norm(b))||!r.p)continue;ya.add(norm(b));
   const ic=L.divIcon({className:'goes-icon',html:'<div style="width:11px;height:11px;transform:rotate(45deg);background:#7c3aed;border:2px solid #fff;box-shadow:0 0 0 1px #4c1d95"></div>',iconSize:[15,15],iconAnchor:[7,7]});
   L_.push(L.marker([+r.p[0],+r.p[1]],{icon:ic,pane:'goesPane',keyboard:false}).bindTooltip('<b>'+b.replace(/[<>&]/g,'')+' · GOES</b><br><small>Estación automática de CONAGUA (transmite por satélite); dato del reporte horario de CONAGUA'+(r.minimo?' (lectura vieja: mínimo)':'')+'</small><br>Lluvia desde las 8:00: '+f1(r.mm),{direction:'top'}))}
+  // 24-dic-2026: las automáticas con coordenada salen siempre con su rombo, aunque hoy no haya dato
+ for(const [k,pt] of Object.entries(window.MAP_CONFIG?.stations||{})){if(!esAuto(k)||ya.has(norm(k)))continue;ya.add(norm(k));
+  const ic=L.divIcon({className:'goes-icon',html:'<div style="width:11px;height:11px;transform:rotate(45deg);background:#7c3aed;border:2px solid #fff;box-shadow:0 0 0 1px #4c1d95"></div>',iconSize:[15,15],iconAnchor:[7,7]});
+  L_.push(L.marker([+pt[0],+pt[1]],{icon:ic,pane:'goesPane',keyboard:false}).bindTooltip('<b>'+k.replace(/[<>&]/g,'')+' · GOES</b><br><small>Estación automática de CONAGUA (transmite por satélite)</small><br>Sin lectura de lluvia de hoy en el reporte horario',{direction:'top'}))}
  capaGoes=L.layerGroup(L_).addTo(map)}
 function pintar(){
  if(!map||!window.L)return;const P=puntos();

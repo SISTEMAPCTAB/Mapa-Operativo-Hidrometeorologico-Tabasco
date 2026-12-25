@@ -73,6 +73,14 @@ window.MAP_CONFIG={
     // localidad INEGI 070680052 (Pichucalco, Chis.; aproximada).
     // 24-dic-2026 (Gilberto: «sólo a las GOES faltantes que estén funcionando»): automáticas del boletín que sí reportan; coordenada de su plataforma
     // GOES (catálogo DCS de CONAGUA) o de la localidad INEGI (San Pedro Nichtalucum, Poblado C-11). Macayo margen izquierda: aproximada (su plataforma no trae coordenada).
+    // 24-dic-2026 (Gilberto: «todas las GOES ... en el mapa con su icono aunque no tengas historial»): resto de automáticas del boletín. Plataforma GOES
+    // (catálogo DCS de CONAGUA) cuando la hay; si no, localidad INEGI del mismo nombre (Paredón: 1ra. Sección, aproximada).
+    "PEÑITAS":[17.471666,-93.479164],"MEZCALAPA":[17.954445,-93.31611],"EL MANGO":[18.2058,-93.6381],"DOS PATRIAS":[17.611668,-92.799446],
+    "TAPILULA":[17.248333,-93.01361],"SUNUAPA":[17.493889,-93.24472],"FRANCISCO I. MADERO":[17.44139,-92.918335],"SAN JULIÁN":[18.036943,-92.8075],
+    "TEPETITÁN":[17.840279,-92.33667],"TENOSIQUE":[17.471111,-91.435555],"BLASILLO":[18.046389,-93.97195],"OXIACAQUE":[18.21573,-92.94571],
+    "TECOLUTA":[18.2515,-93.0192],"NUEVO XOCHIMILCO":[17.45483,-93.36854],"PANTELHO":[17.00666,-92.46958],"COMALCALCO":[18.26605,-93.22502],
+    "DOS MONTES":[17.98687,-92.82622],"LOS ÍDOLOS":[18.26746,-92.66921],"TRES BRAZOS":[18.38985,-92.61216],"PARAÍSO":[18.39577,-93.21424],
+    "PAREDON":[17.75843,-93.39372],
     "PTE. SOLIDARIDAD":[17.815,-93.38333],"MACAYO MARGEN IZQUIERDA":[17.9585,-93.2795],"POSTA (PTE. LOS MONOS)":[17.980278,-92.976944],
     "SAN PEDRO NICHTACULUM":[17.03467,-92.72706],"SÁNCHEZ MAGALLANEZ":[18.176,-93.5152],"JONUTA (CIUDAD)":[18.090834,-92.13778],
     "JONUTA 2 (PUENTE)":[18.100555,-92.16722],"POBLADO C-11":[18.17392,-93.62591],"ZANAPA":[17.934168,-93.96861],"BALANCÁN":[17.756666,-91.53472],
