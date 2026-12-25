@@ -371,7 +371,7 @@ function pintarSistemasSMN(p){const el=document.getElementById('sistemasSMN');if
  el.innerHTML='<b>Sistemas que pueden provocar lluvia:</b> '+esc(L.join(' · ')||'ver texto del SMN')+' <small title="'+esc(t)+'">(SMN, aviso '+esc(s.aviso||'s/d')+', '+esc(String(s.fecha||'').replace(/ del \d{4}\.?$/,''))+' '+esc(s.emision||'')+')</small>';el.hidden=false}
 async function load(){
  document.getElementById("statusText").textContent="Actualizando…";
-const goesP=fetchJSON(C.urls.goesLevels).catch(()=>null);
+const goesP=fetchJSON(C.urls.goesLevels).catch(()=>null),goesLluP=fetchJSON(C.urls.goesRain).catch(()=>null);
  const [levels,rainCon,climaCon,sihRain,weather,extra,f1,insRain,insLevels,publicSources,mapping,geojson]=await Promise.all([
    fetchJSON(C.urls.levels),fetchJSON(C.urls.rainConagua),fetchJSON(C.urls.climaConagua),fetchJSON(C.urls.sihRain),fetchJSON(C.urls.weather),fetchJSON(C.urls.weatherExtra),
    fetchText(C.urls.fuente1),fetchJSON(C.urls.insivumehRain),fetchJSON(C.urls.insivumehLevels),fetchJSON(C.urls.publicSources),fetchJSON(C.urls.forecastMapping),Promise.resolve(forecastGeojson)
@@ -505,6 +505,19 @@ const displayedRains=rains;
    }
    alerts.push({type:"Lluvia",win:"24",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · ${periodoCorto(rr.period)}${rr.retained?" · registro conservado, no es lectura actual":""}`,priority:3+k.level});
  }
+ // 24-dic-2026 (Gilberto: «dice sin lluvia arriba de 50 mm cuando ya hay registros»): además del día 08-08 cerrado, cuentan las fuentes en TIEMPO REAL
+ // con 24 h corridas >= 50 mm (WeatherLink con lectura de <= 2 h y GOES de CONAGUA con dato de <= 3 h), con su gota y su periodo.
+ {const goesLlu=await goesLluP,rt=[];
+  for(const w of [...(weather?.stations||[]),...(extra?.stations||[])]){const a=w.accumulations_mm||{},age=Number(w.age_seconds);
+   if(w.en_prueba||!(Number.isFinite(+a['24']))||age>7200)continue;rt.push({name:w.nombre,source:'WeatherLink',mm:+a['24'],time:w.observed_utc||'',period:'24 h corridas (tiempo real)',latitude:w.latitude,longitude:w.longitude})}
+  for(const g of (goesLlu?.estaciones||[])){if(!(Date.now()-Date.parse(g.hasta_utc||'')<=3*3600e3)||!Number.isFinite(+g.lluvia_24h_mm))continue;
+   rt.push({name:g.estacion+' (GOES)',source:'CONAGUA por satélite (GOES)',mm:+g.lluvia_24h_mm,time:g.hasta_utc,period:'24 h corridas (tiempo real)',latitude:g.latitude,longitude:g.longitude})}
+  const ya=new Set(displayedRains.filter(r=>rainClass(r.mm).level>=1).map(r=>norm(r.name)));
+  for(const rr of rt.sort((a,b)=>b.mm-a.mm)){const k=rainClass(rr.mm);if(k.level<1||ya.has(norm(rr.name)))continue;ya.add(norm(rr.name));
+   if(!maxRain||k.level>maxRain.level)maxRain=k;const p=rainCoord(rr);if(!p){missingRainGeo++;continue}
+   const marker=bindObservationPopup(L.marker(p,{icon:rainDot(k),title:rr.name,zIndexOffset:1000}),popupRain(rr,k));
+   if(isChiapasOrGuatemala(rr))marker.addTo(upstreamLayer);else marker.addTo(rainLayer);shownRain++;
+   alerts.push({type:"Lluvia",win:"24",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · 24 h corridas`,priority:3+k.level})}}
  {const tmx=Math.max(...rainsHoy.filter(r=>!r.vieja).map(r=>Date.parse(r.time)).filter(Number.isFinite));window.__corteHoyDR=Number.isFinite(tmx)?tmx:null;}
  {const vis=new Set();for(const rr of rainsHoy.sort((a,b)=>b.mm-a.mm)){const k=rainClass(rr.mm);if(k.level<1)continue;
    const id=[...String(rr.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(/\s+/)].filter(w=>w.length>1).sort().join(" ");
