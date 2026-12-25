@@ -71,6 +71,11 @@ window.MAP_CONFIG={
     // 8-dic-2026: lluvia del reporte horario y del boletín OCFS que no tenía coordenadas ("sin georreferencia"). Catálogo SIH-CONAGUA
     // (Chapultenango C07032, Sayula SAYCP, Peñitas PNTCP, Juan de Grijalva JDGCP, San Pedro SPTTB), Tapijulapa TAPTB y Río de Janeiro por la
     // localidad INEGI 070680052 (Pichucalco, Chis.; aproximada).
+    // 24-dic-2026 (Gilberto: «sólo a las GOES faltantes que estén funcionando»): automáticas del boletín que sí reportan; coordenada de su plataforma
+    // GOES (catálogo DCS de CONAGUA) o de la localidad INEGI (San Pedro Nichtalucum, Poblado C-11). Macayo margen izquierda: aproximada (su plataforma no trae coordenada).
+    "PTE. SOLIDARIDAD":[17.815,-93.38333],"MACAYO MARGEN IZQUIERDA":[17.9585,-93.2795],"POSTA (PTE. LOS MONOS)":[17.980278,-92.976944],
+    "SAN PEDRO NICHTACULUM":[17.03467,-92.72706],"SÁNCHEZ MAGALLANEZ":[18.176,-93.5152],"JONUTA (CIUDAD)":[18.090834,-92.13778],
+    "JONUTA 2 (PUENTE)":[18.100555,-92.16722],"POBLADO C-11":[18.17392,-93.62591],"ZANAPA":[17.934168,-93.96861],"BALANCÁN":[17.756666,-91.53472],
     "CHAPULTENANGO":[17.333333,-93.1],"RIO DE JANEIRO":[17.49428,-93.10461],"Sayula Ostuacán":[17.425,-93.383333],
     "C.H. Peñitas Ostuacán":[17.445,-93.457778],"Juan de Grijalva Ostuacán":[17.364167,-93.381389],"San Pedro Balancán":[17.791667,-91.158333],
     "Tapijulapa Tacotalpa":[17.457,-92.779],
