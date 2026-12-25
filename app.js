@@ -517,7 +517,7 @@ const displayedRains=rains;
    if(!maxRain||k.level>maxRain.level)maxRain=k;const p=rainCoord(rr);if(!p){missingRainGeo++;continue}
    const marker=bindObservationPopup(L.marker(p,{icon:rainDot(k),title:rr.name,zIndexOffset:1000}),popupRain(rr,k));
    if(isChiapasOrGuatemala(rr))marker.addTo(upstreamLayer);else marker.addTo(rainLayer);shownRain++;
-   alerts.push({type:"Lluvia",win:"24",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · 24 h corridas`,priority:3+k.level})}}
+   alerts.push({type:"Lluvia",win:"rt",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · 24 h hasta las ${rr.time?fhV(new Date(rr.time)).slice(-5):"s/d"}`,priority:3+k.level})}}
  {const tmx=Math.max(...rainsHoy.filter(r=>!r.vieja).map(r=>Date.parse(r.time)).filter(Number.isFinite));window.__corteHoyDR=Number.isFinite(tmx)?tmx:null;}
  {const vis=new Set();for(const rr of rainsHoy.sort((a,b)=>b.mm-a.mm)){const k=rainClass(rr.mm);if(k.level<1)continue;
    const id=[...String(rr.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(/\s+/)].filter(w=>w.length>1).sort().join(" ");
@@ -617,7 +617,8 @@ const displayedRains=rains;
  const tabla=(tit,L,vacio)=>`<h3 class="dr-tit">${esc(tit)}</h3>`+(L.length?`<table class="dr-tabla"><colgroup><col style="width:14%"><col style="width:28%"><col style="width:14%"><col style="width:44%"></colgroup><thead><tr><th>Tipo</th><th>Estación</th><th>Condición</th><th>Dato relevante</th></tr></thead><tbody>${L.map(a=>{const u=ubicEstDR(a.name);return `<tr><td>${esc(a.type)}</td><td><b>${esc(a.type==="Río"?rioEstDR(a.name):nombreEstDR(a.name))}</b>${u?`<br><small class="muted">${esc(u)}</small>`:""}</td><td>${esc(a.status)}</td><td>${esc(a.detail)}</td></tr>`}).join("")}</tbody></table>`:`<p class="muted">${esc(vacio)}</p>`);
  const hoyIni=(()=>{const c=cycle08();const[y,m,d]=c.split("-").map(Number);return `${d} ${MESES_V[m-1]}`})();
  document.getElementById("alertsTable").innerHTML=
-   tabla("Lluvia de las 24 h anteriores (día de 08:00 a 08:00, boletines CONAGUA)",filtered.filter(a=>a.win==="24"),"Sin lluvia muy fuerte (50 mm o más) en las 24 h anteriores.")+
+   tabla("Lluvia de las 24 h anteriores (día cerrado de 08:00 a 08:00)",filtered.filter(a=>a.win==="24"),"Sin lluvia muy fuerte (50 mm o más) en las 24 h anteriores.")+
+   tabla("Lluvia de las últimas 24 h corridas en tiempo real (GOES y WeatherLink)",filtered.filter(a=>a.win==="rt"),"Sin lluvia muy fuerte (50 mm o más) en las últimas 24 h de las estaciones en tiempo real.")+
    tabla(`Lluvia de hoy desde las 08:00 del ${hoyIni}${window.__corteHoyDR?` (corte parcial de las ${fhV(new Date(window.__corteHoyDR)).slice(-5)})`:" (corte parcial)"}`,filtered.filter(a=>a.win==="hoy"),"Sin lluvia muy fuerte (50 mm o más) desde las 08:00.")+
    (filtered.some(a=>a.win==="hoyc")?tabla("CONAGUA sin reporte desde las 18:00 (lluvia mínima; se completa con el reporte de las 6:00)",filtered.filter(a=>a.win==="hoyc"),""):"")+
    tabla((()=>{const ts=filtered.filter(a=>a.type!=="Lluvia"&&Number.isFinite(a.tlec)).map(a=>a.tlec);return ts.length?`Ríos (lectura del ${fhV(new Date(Math.max(...ts)))} h)`:"Ríos"})(),filtered.filter(a=>a.type!=="Lluvia"),"Sin ríos con señal de atención.");
@@ -649,7 +650,7 @@ const RIO_DR={"teapa":"río Teapa","puyacatengo":"río Puyacatengo","oxolotan":"
 const nDR=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 function rioEstDR(s){return RIO_DR[nDR(s)]||nombreEstDR(s)}
 function ubicEstDR(s){s=String(s||"").replace(/\s*\(GOES\)\s*$/i,"");const k=nDR(s).replace(/pte/,"puente").replace(/(pcivilchiapas|pcivil|inifap|obstb|conagua)/g,"").replace(/[^a-z0-9]/g,"");return UBIC_DR[k]?.texto||""}
-function fuenteCorta(s){s=String(s||"");return /weatherlink/i.test(s)?"WeatherLink":/ocfs|frontera sur/i.test(s)?"CONAGUA OCFS":/sih/i.test(s)?"CONAGUA SIH":/conagua/i.test(s)?"CONAGUA":s}
+function fuenteCorta(s){s=String(s||"");return /weatherlink/i.test(s)?"WeatherLink":/goes/i.test(s)?"GOES (CONAGUA)":/ocfs|frontera sur/i.test(s)?"CONAGUA OCFS":/sih/i.test(s)?"CONAGUA SIH":/conagua/i.test(s)?"CONAGUA":s}
 function periodoCorto(p){const m=String(p||"").match(/08:00 del (\d+ \w+) a las 08:00 del (\d+ \w+)/);return m?`${m[1]} 08:00 a ${m[2]} 08:00`:String(p||"")}
 fetch(MAP_CONFIG.urls.ubicaciones+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.estaciones){UBIC_DR=j.estaciones;try{load()}catch(e){}}}).catch(()=>{});
 load();setInterval(load,15*60*1000);
