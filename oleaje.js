@@ -12,13 +12,15 @@ const RUMBO=d=>Number.isFinite(d)?['norte','nornoreste','noreste','estenoreste',
 const kmd=(a,b,c,d)=>Math.hypot((b-d)*111.32*Math.cos((a+c)/2*Math.PI/180),(a-c)*110.57);
 async function cargar(){const J=u=>fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
  const U=window.MAP_CONFIG?.urls||{},MR=(window.MAP_CONFIG?.sourceBase||'/Agente-Hidrometeorologico-Cloud')+'/data/modelo_rubio/viento_costa.json';
- let w,x;[D,R,V,w,x]=await Promise.all([J(BASE+'latest.json'),J(BASE+'referencias.json'),J(MR),U.weather?J(U.weather):null,U.weatherExtra?J(U.weatherExtra):null]);
- const todas=[...(w?.stations||[]),...(x?.stations||[])];
+ let w,x,mt;[D,R,V,w,x,mt]=await Promise.all([J(BASE+'latest.json'),J(BASE+'referencias.json'),J(MR),U.weather?J(U.weather):null,U.weatherExtra?J(U.weatherExtra):null,J((window.MAP_CONFIG?.sourceBase||'/Agente-Hidrometeorologico-Cloud')+'/data/viento/metar.json')]);
+ // 25-dic-2026 (Gilberto): METAR de los aeropuertos de Veracruz, Minatitlán, Villahermosa y Cd. del Carmen
+ const met=(mt?.stations||[]).map(s=>({...s,age_seconds:s.observed_utc?Math.round((Date.now()-Date.parse(s.observed_utc))/1000):99999}));
+ const todas=[...(w?.stations||[]),...(x?.stations||[]),...met];
  // 24-dic-2026 (Gilberto): viento REGISTRADO de la costa de Tabasco como punto propio (SEMAR Dos Bocas), aunque no esté reciente (sale gris).
-// 25-dic-2026 (Gilberto): el recuadro llega a -91.5 para incluir las SEMAR de Cd. del Carmen (E.I.O. y Capitanía Regional Isla del Carmen)
- WLT=Object.values(todas.filter(s=>/SEMAR|Capitan|Puerto/i.test(s.nombre||'')&&+s.longitude>=-94.5&&+s.longitude<=-91.5&&+s.latitude>=18)
+// 25-dic-2026 (Gilberto): el recuadro va de -96.3 (Alvarado y Veracruz) a -91.5 para incluir las SEMAR de Cd. del Carmen (E.I.O. y Capitanía Regional Isla del Carmen)
+ WLT=Object.values(todas.filter(s=>/SEMAR|Capitan|Puerto|METAR/i.test(s.nombre||'')&&+s.longitude>=-96.3&&+s.longitude<=-91.5&&+s.latitude>=17.9)
   .reduce((o,s)=>{const k=s.uuid||s.nombre,t=e=>Date.parse(e.observed_utc||e.last_updated_at)||0;if(!o[k]||t(s)>t(o[k]))o[k]=s;return o},{}));   // misma estación en dos archivos: la lectura más reciente
- WL=todas.filter(s=>Number.isFinite(+s.latitude)&&Number.isFinite(+s.wind_mph)&&!(+s.age_seconds>7200)&&/SEMAR|Capitan|Puerto/i.test(s.nombre||''));pintar();pintarViento()}   // sólo estaciones de costa (SEMAR)
+ WL=todas.filter(s=>Number.isFinite(+s.latitude)&&Number.isFinite(+s.wind_mph)&&!(+s.age_seconds>7200)&&/SEMAR|Capitan|Puerto|METAR/i.test(s.nombre||''));pintar();pintarViento()}   // sólo estaciones de costa (SEMAR)
 function vientoHTML(n,c){let h='';
  const s=WL.map(s=>[s,kmd(c[0],c[1],+s.latitude,+s.longitude)]).filter(([,d])=>d<=70).sort((a,b)=>a[1]-b[1])[0];
  if(s){const [e,d]=s,kmh=(+e.wind_mph*1.609).toFixed(0),dir=Number.isFinite(+e.wind_dir_deg)?' del '+RUMBO(+e.wind_dir_deg):'',raf=(+e.wind_gust_mph>+e.wind_mph)?', ráfaga '+(+e.wind_gust_mph*1.609).toFixed(0)+' km/h':'';
