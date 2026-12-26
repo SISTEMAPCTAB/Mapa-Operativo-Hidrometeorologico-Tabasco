@@ -460,7 +460,7 @@ const goesP=fetchJSON(C.urls.goesLevels).catch(()=>null),goesLluP=fetchJSON(C.ur
  for(const r of [...(weather?.stations||[]),...(extra?.stations||[])]){
    if(window.wlCongelada(r))continue;
    const a=r.accumulations_mm||{},base={name:r.nombre,source:"WeatherLink",time:r.observed_utc,location:r.ubicacion||"",latitude:r.latitude,longitude:r.longitude};
-   if(finite(a.c08))rains.push({...base,mm:+a.c08,period:ventanaDia(r.observed_utc)});
+   if(finite(a.c08))rains.push({...base,mm:+a.c08,period:ventanaDia(r.c08_hasta_local||r.observed_utc),time:r.c08_hasta_local||r.observed_utc});   // 26-dic: el periodo es el del corte (c08_hasta_local), no la hora de la lectura
    if(finite(a.d08)&&!(Number(r.age_seconds)>3*3600))rainsHoy.push({...base,mm:+a.d08});
  }
  for(const r of insRain?.estaciones||[]){
