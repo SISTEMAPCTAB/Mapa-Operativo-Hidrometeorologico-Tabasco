@@ -15,7 +15,7 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  #resumenMapa div{background:#fff;border:1px solid #d8e1ec;border-radius:8px;padding:6px 8px;font:12px/1.3 "Helvetica Neue",Arial,sans-serif;color:#173a66}
  #resumenMapa b{display:block;font-size:15px}#barraMapa{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;margin:6px 0}
  #barraMapa>*{position:static!important;margin:0!important;box-shadow:none!important;border:1px solid #d8e1ec}#leyendasFuera>*{position:static!important;margin:6px 0!important;box-shadow:none!important}
- body.mapa-completo #map{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;z-index:9000}#btnCompleto{position:absolute;right:10px;top:10px;z-index:9001;background:#fff;border:1px solid #888;border-radius:6px;padding:4px 8px;font:13px Arial;cursor:pointer}
+ body.mapa-completo #map{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;z-index:9000}#btnCompleto{position:absolute;left:10px;top:84px;z-index:1000;width:34px;height:34px;background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:4px;padding:0;font:18px Arial;line-height:30px;cursor:pointer;color:#173a66}
  body.mapa-completo #btnCompleto{position:fixed}
  section.controls{display:block!important;padding:10px 12px!important}
  .ctl-capas{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-bottom:8px;border-bottom:1px solid #edf1f6}
@@ -32,7 +32,7 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  #botonesMapa button{padding:4px 8px!important;font-size:.78rem!important;border-radius:6px!important;min-height:0!important}`;document.head.appendChild(st);
  const res=document.createElement('div');res.id='resumenMapa';const bar=document.createElement('div');bar.id='barraMapa';const ley=document.createElement('div');ley.id='leyendasFuera';
  const ctl=document.querySelector('section.controls');if(ctl)ctl.parentNode.insertBefore(res,ctl);else mapEl.parentNode.insertBefore(res,mapEl);   // 25-dic (Gilberto): el resumen va ARRIBA de los controlesmapEl.parentNode.insertBefore(bar,mapEl);mapEl.parentNode.insertBefore(ley,mapEl.nextSibling);
- const bt=document.createElement('button');bt.id='btnCompleto';bt.textContent='⛶ Pantalla completa';bt.onclick=()=>{document.body.classList.toggle('mapa-completo');bt.textContent=document.body.classList.contains('mapa-completo')?'✕ Salir':'⛶ Pantalla completa';setTimeout(()=>window.dispatchEvent(new Event('resize')),150)};
+ const bt=document.createElement('button');bt.id='btnCompleto';bt.textContent='⛶';bt.title='Pantalla completa';bt.setAttribute('aria-label','Pantalla completa');bt.onclick=()=>{document.body.classList.toggle('mapa-completo');const on=document.body.classList.contains('mapa-completo');bt.textContent=on?'✕':'⛶';bt.title=on?'Salir de pantalla completa':'Pantalla completa';setTimeout(()=>window.dispatchEvent(new Event('resize')),150)};
  mapEl.style.position=mapEl.style.position||'relative';mapEl.appendChild(bt);
  const mover=()=>{for(const s of ['#basesMapa'])document.querySelectorAll('#map '+s).forEach(e=>bar.appendChild(e));
   /* 25-dic (Gilberto): la escala de isoyetas e isotermas se queda DENTRO del mapa (es minimizable) */};
