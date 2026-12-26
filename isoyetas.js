@@ -90,7 +90,7 @@ function estaciones(){
  for(const r of (modo==='d08'?D08:[...(window.LLUVIA_24H_MAPA||[]),...G24()])){
   if(/\(GOES\)$/.test(r.nombre))continue; // 22-dic-2026: las GOES van en su propia capa
   if(GEST&&GOESL.some(g=>norm(g.est)===norm(baseNom(r.nombre))))continue; // 24-dic-2026: la estación ya va con su rombo GOES (dato satelital)
-  const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;if(!/\(goes\)$/.test(k)&&EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
+  const k=norm(r.nombre);if(!Number.isFinite(+r.mm)||r.mm<0||r.mm>450)continue;if(activo&&+r.mm<0.1)continue;   // 25-dic (Gilberto): sin puntos blancos de 0 mm con la superficie encendidaif(!/\(goes\)$/.test(k)&&EXCLUIR.some(x=>k===x||k.startsWith(x+' ')))continue;
   const la=+r.p[0],lo=+r.p[1];if(!Number.isFinite(la)||!Number.isFinite(lo))continue;const id=la.toFixed(3)+','+lo.toFixed(3)+k;if(vistos.has(id))continue;vistos.add(id);
   let col='#ffffff';for(const [u,c] of CLASES)if(r.mm>=u)col=c;
   L_.push(L.circleMarker([la,lo],{pane:'estLluviaPane',radius:4.5,color:'#334155',weight:1,fillColor:col,fillOpacity:1})

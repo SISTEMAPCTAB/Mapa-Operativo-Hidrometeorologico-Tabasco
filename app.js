@@ -20,7 +20,7 @@ base.on("tileerror",()=>{const s=document.getElementById("statusText");if(s)s.te
 map.createPane("forecastPane");
 map.getPane("forecastPane").style.zIndex=450;
 map.getPane("forecastPane").style.pointerEvents="auto";
-const levelLayer=L.layerGroup().addTo(map),rainLayer=L.layerGroup().addTo(map),upstreamLayer=L.layerGroup().addTo(map),forecastLayer=L.layerGroup().addTo(map);
+const levelLayer=L.layerGroup().addTo(map),rainLayer=L.layerGroup().addTo(map),upstreamLayer=L.layerGroup().addTo(map),forecastLayer=L.layerGroup().addTo(map);window.__capasGota=[rainLayer,upstreamLayer];
  // Combine only visible, visually overlapping observation markers at the current zoom.
  // 8-dic-2026 (Gilberto): "que se entienda en qué periodo de 24 horas se midió": cada lluvia lleva su ventana con fecha y hora.
 const MESES_V=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
@@ -497,7 +497,7 @@ const displayedRains=rains;
    if(k.level<1)continue; // sólo muy fuertes o superiores
    const p=rainCoord(rr);
    if(p){
-     const marker=bindObservationPopup(L.marker(p,{icon:rainDot(k),title:rr.name,zIndexOffset:1000}),popupRain(rr,k));
+     const marker=bindObservationPopup(L.marker(p,{icon:rainDot(k),title:rr.name,zIndexOffset:1000,mmGota:+rr.mm||0,colGota:k.color}),popupRain(rr,k));
      if(isChiapasOrGuatemala(rr))marker.addTo(upstreamLayer);else marker.addTo(rainLayer);
      shownRain++;
    }else{

@@ -23,7 +23,20 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  mapEl.style.position=mapEl.style.position||'relative';mapEl.appendChild(bt);
  const mover=()=>{for(const s of ['#leyendaCuencasModelo','#basesMapa','.iso-op'])document.querySelectorAll('#map '+s).forEach(e=>bar.appendChild(e));
   for(const s of ['#leyendaIsoyetas','#leyendaIsotermas'])document.querySelectorAll('#map '+s).forEach(e=>ley.appendChild(e))};
- new MutationObserver(mover).observe(mapEl,{childList:true,subtree:true});mover();resumen();setInterval(resumen,10*60e3)}
+ new MutationObserver(mover).observe(mapEl,{childList:true,subtree:true});mover();resumen();setInterval(resumen,10*60e3);
+ // 4) «Volver al área» y «Copiar mapa» en una sola línea
+ const fila=document.createElement('div');fila.id='botonesMapa';fila.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';
+ const unir=()=>{const c=document.getElementById('copiarMapa'),r=[...document.querySelectorAll('button')].find(x=>/Volver al área/.test(x.textContent));
+  if(c&&r&&c.parentNode!==fila){(r.parentNode||mapEl.parentNode).insertBefore(fila,r);fila.append(r,c);[r,c].forEach(x=>{x.style.flex='1';x.style.width='auto';x.style.margin='0'})}};
+ setTimeout(unir,1500);setTimeout(unir,5000);
+ // 8) gotas encimadas: a menos de 22 px se muestra la de más lluvia con el número de estaciones; al acercar se separan
+ const agrupar=()=>{const m=window.TONALA_MAP;if(!m||!window.__capasGota)return;const ms=[];
+  for(const cg of window.__capasGota)cg.eachLayer(x=>{if(x.options&&x.options.mmGota!=null){x.setOpacity(1);const e=x.getElement&&x.getElement();if(e)e.querySelector('.gota-n')?.remove();ms.push(x)}});
+  ms.sort((a,b)=>b.options.mmGota-a.options.mmGota);const kept=[];
+  for(const x of ms){const pt=m.latLngToLayerPoint(x.getLatLng());const k=kept.find(o=>o.pt.distanceTo(pt)<22);if(k){k.n++;x.setOpacity(0)}else kept.push({x,pt,n:1})}
+  for(const k of kept)if(k.n>1){const e=k.x.getElement&&k.x.getElement();if(e){const b=document.createElement('span');b.className='gota-n';b.textContent=k.n;
+   b.style.cssText='position:absolute;top:-8px;right:-10px;background:#173a66;color:#fff;border-radius:9px;font:700 10px Arial;padding:1px 5px';e.style.overflow='visible';e.appendChild(b)}}};
+ const enganchar=()=>{const m=window.TONALA_MAP;if(!m)return setTimeout(enganchar,1000);m.on('zoomend moveend layeradd',()=>setTimeout(agrupar,50));setTimeout(agrupar,2000)};enganchar()}
 async function resumen(){const [g,w,x,mt,lv,ol,rf]=await Promise.all([J('goes_conagua/lluvia.json'),J('weatherlink/latest.json'),J('weatherlink/extra_latest.json'),J('viento/metar.json'),
   J('niveles/Ultimo_Corte/ultimo_resumen.json'),J('oleaje/latest.json'),J('oleaje/referencias.json')]);const out=[];
  // lluvia máxima de hoy desde las 08:00 (GOES y WeatherLink en tiempo real)
