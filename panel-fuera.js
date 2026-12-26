@@ -17,14 +17,17 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  #barraMapa>*{position:static!important;margin:0!important;box-shadow:none!important;border:1px solid #d8e1ec}#leyendasFuera>*{position:static!important;margin:6px 0!important;box-shadow:none!important}
  body.mapa-completo #map{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;z-index:9000}#btnCompleto{position:absolute;right:10px;top:10px;z-index:9001;background:#fff;border:1px solid #888;border-radius:6px;padding:4px 8px;font:13px Arial;cursor:pointer}
  body.mapa-completo #btnCompleto{position:fixed}
- section.controls{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px!important;padding:8px 10px!important}
- section.controls label:has(input[type=checkbox]){display:inline-flex!important;align-items:center;gap:4px;padding:2px 9px!important;margin:0!important;min-height:0!important;height:auto!important;white-space:nowrap;border:1px solid #d3dce8;border-radius:999px;background:#fff;color:#4a5b70;font-weight:500;font-size:.78rem;line-height:1.3;cursor:pointer}
+ section.controls{display:block!important;padding:10px 12px!important}
+ .ctl-capas{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-bottom:8px;border-bottom:1px solid #edf1f6}
+ .ctl-t{font:600 .72rem Arial;color:#6b7c90;text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+ .ctl-sel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0}
+ section.controls label:has(input[type=checkbox]){display:inline-flex!important;align-items:center;gap:4px;padding:2px 9px!important;margin:0!important;min-height:0!important;height:auto!important;white-space:nowrap;border:1px solid #d3dce8;border-radius:999px;background:#fff;color:#4a5b70;font-weight:500;font-size:.78rem;line-height:1.4;cursor:pointer}
  section.controls label:has(input[type=checkbox]) input{position:absolute;opacity:0;width:1px;height:1px}
  section.controls label:has(input[type=checkbox])::before{content:'';width:7px;height:7px;border-radius:50%;background:#c3ccd8}
  section.controls label:has(input[type=checkbox]:checked){background:#e8f0fa;border-color:#9db6d6;color:#173a66;font-weight:600}
  section.controls label:has(input[type=checkbox]:checked)::before{background:#1f6fd1}
- section.controls label:has(select){flex:1 1 45%;min-width:150px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.78rem;font-weight:600;color:#4a5b70;margin-top:4px}
- section.controls select{padding:2px 6px;border-radius:6px;border:1px solid #d3dce8;font-size:.78rem;background:#fff;max-width:60%}
+ .ctl-sel label{display:flex!important;flex-direction:column;align-items:stretch!important;gap:3px;min-height:0!important;margin:0!important;font:600 .72rem Arial;color:#6b7c90;text-transform:uppercase;letter-spacing:.04em}
+ .ctl-sel select{width:100%;max-width:none;padding:4px 6px;border-radius:6px;border:1px solid #d3dce8;font:500 .82rem Arial;color:#173a66;background:#fff;text-transform:none}
  section.controls>button,section.controls #botonesMapa{flex-basis:100%}
  #botonesMapa button{padding:4px 8px!important;font-size:.78rem!important;border-radius:6px!important;min-height:0!important}`;document.head.appendChild(st);
  const res=document.createElement('div');res.id='resumenMapa';const bar=document.createElement('div');bar.id='barraMapa';const ley=document.createElement('div');ley.id='leyendasFuera';
@@ -39,6 +42,14 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  const unir=()=>{const c=document.getElementById('copiarMapa'),r=[...document.querySelectorAll('button')].find(x=>/Volver al área/.test(x.textContent));
   if(c&&r&&c.parentNode!==fila){(r.parentNode||mapEl.parentNode).insertBefore(fila,r);fila.append(r,c);[r,c].forEach(x=>{x.style.flex='1';x.style.width='auto';x.style.margin='0'})}};
  setTimeout(unir,1500);setTimeout(unir,5000);
+ // 25-dic (Gilberto: «visualmente desordenado»): controles en tres renglones ordenados: Capas (píldoras) · Superficie y Pronóstico (dos columnas) · botones
+ const ordenar=()=>{const c=document.querySelector('section.controls');if(!c)return;
+  let cap=c.querySelector('.ctl-capas'),sel=c.querySelector('.ctl-sel');
+  if(!cap){cap=document.createElement('div');cap.className='ctl-capas';cap.innerHTML='<span class="ctl-t">Capas</span>';c.prepend(cap)}
+  if(!sel){sel=document.createElement('div');sel.className='ctl-sel';cap.after(sel)}
+  c.querySelectorAll(':scope > label').forEach(l=>{(l.querySelector('select')?sel:cap).appendChild(l)});
+  const f=document.getElementById('botonesMapa');if(f&&f.parentNode===c)c.appendChild(f)};
+ setInterval(ordenar,1500);ordenar();
  // 8) gotas encimadas: a menos de 22 px se muestra la de más lluvia con el número de estaciones; al acercar se separan
  const agrupar=()=>{const m=window.TONALA_MAP;if(!m||!window.__capasGota)return;const ms=[];
   for(const cg of window.__capasGota)cg.eachLayer(x=>{if(x.options&&x.options.mmGota!=null){x.setOpacity(1);const e=x.getElement&&x.getElement();if(e)e.querySelector('.gota-n')?.remove();ms.push(x)}});
