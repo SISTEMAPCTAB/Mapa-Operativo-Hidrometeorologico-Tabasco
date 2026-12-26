@@ -39,7 +39,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
     <section class="summary" aria-label="Datos hidrometeorológicos">
       <div class="card"><span>Lluvia</span><b id="rainAlert">—</b><small id="rainDetail">Sin evaluar</small></div>
       <div class="card"><span>Niveles</span><b id="levelAlert">—</b><small id="levelDetail">Sin evaluar</small></div>
-      <div class="card"><span>Alerta compuesta</span><b id="combinedAlert">—</b><small id="combinedDetail">Piloto preventivo</small></div>
+      <div class="card"><span>Aviso compuesto</span><b id="combinedAlert">—</b><small id="combinedDetail">Piloto preventivo</small></div>
     </section>
     <p id="sistemasSMN" class="sistemas-smn" style="margin:6px 0 0;font-size:.92em;line-height:1.35" hidden></p>
 
@@ -109,7 +109,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
     const status=document.getElementById('statusText');
     function loadApp(){
       const s=document.createElement('script');
-      s.src='app.js?v=20261225gotas';
+      s.src='app.js?v=20261225aviso';
       s.onerror=()=>{status.textContent='No fue posible cargar la aplicación del mapa.'};
       document.body.appendChild(s);
     }
