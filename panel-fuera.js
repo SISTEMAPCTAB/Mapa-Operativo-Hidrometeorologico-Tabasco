@@ -17,14 +17,16 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  #barraMapa>*{position:static!important;margin:0!important;box-shadow:none!important;border:1px solid #d8e1ec}#leyendasFuera>*{position:static!important;margin:6px 0!important;box-shadow:none!important}
  body.mapa-completo #map{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;z-index:9000}#btnCompleto{position:absolute;right:10px;top:10px;z-index:9001;background:#fff;border:1px solid #888;border-radius:6px;padding:4px 8px;font:13px Arial;cursor:pointer}
  body.mapa-completo #btnCompleto{position:fixed}
- section.controls{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px!important;padding:10px 12px!important}
- section.controls label:has(input[type=checkbox]){display:inline-flex;align-items:center;gap:5px;padding:5px 10px;margin:0 6px 6px 0;border:1px solid #c9d6e6;border-radius:999px;background:#f4f8fc;font-weight:600;font-size:.88rem;cursor:pointer}
- section.controls label:has(input[type=checkbox]:checked){background:#173a66;color:#fff;border-color:#173a66}
- section.controls label:has(input[type=checkbox]) input{accent-color:#fff;width:14px;height:14px;margin:0}
- section.controls select{padding:4px 8px;border-radius:8px;border:1px solid #c9d6e6;font-size:.88rem}
- section.controls label:has(select){flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem}
+ section.controls{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px!important;padding:8px 10px!important}
+ section.controls label:has(input[type=checkbox]){display:inline-flex!important;align-items:center;gap:4px;padding:2px 9px!important;margin:0!important;min-height:0!important;height:auto!important;white-space:nowrap;border:1px solid #d3dce8;border-radius:999px;background:#fff;color:#4a5b70;font-weight:500;font-size:.78rem;line-height:1.3;cursor:pointer}
+ section.controls label:has(input[type=checkbox]) input{position:absolute;opacity:0;width:1px;height:1px}
+ section.controls label:has(input[type=checkbox])::before{content:'';width:7px;height:7px;border-radius:50%;background:#c3ccd8}
+ section.controls label:has(input[type=checkbox]:checked){background:#e8f0fa;border-color:#9db6d6;color:#173a66;font-weight:600}
+ section.controls label:has(input[type=checkbox]:checked)::before{background:#1f6fd1}
+ section.controls label:has(select){flex:1 1 45%;min-width:150px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.78rem;font-weight:600;color:#4a5b70;margin-top:4px}
+ section.controls select{padding:2px 6px;border-radius:6px;border:1px solid #d3dce8;font-size:.78rem;background:#fff;max-width:60%}
  section.controls>button,section.controls #botonesMapa{flex-basis:100%}
- #botonesMapa button{padding:6px 10px!important;font-size:.85rem!important;border-radius:8px!important}`;document.head.appendChild(st);
+ #botonesMapa button{padding:4px 8px!important;font-size:.78rem!important;border-radius:6px!important;min-height:0!important}`;document.head.appendChild(st);
  const res=document.createElement('div');res.id='resumenMapa';const bar=document.createElement('div');bar.id='barraMapa';const ley=document.createElement('div');ley.id='leyendasFuera';
  const ctl=document.querySelector('section.controls');if(ctl)ctl.parentNode.insertBefore(res,ctl);else mapEl.parentNode.insertBefore(res,mapEl);   // 25-dic (Gilberto): el resumen va ARRIBA de los controlesmapEl.parentNode.insertBefore(bar,mapEl);mapEl.parentNode.insertBefore(ley,mapEl.nextSibling);
  const bt=document.createElement('button');bt.id='btnCompleto';bt.textContent='⛶ Pantalla completa';bt.onclick=()=>{document.body.classList.toggle('mapa-completo');bt.textContent=document.body.classList.contains('mapa-completo')?'✕ Salir':'⛶ Pantalla completa';setTimeout(()=>window.dispatchEvent(new Event('resize')),150)};
