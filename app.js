@@ -571,7 +571,7 @@ const displayedRains=rains;
  document.getElementById("rainAlert").textContent=maxRain?"Precipitación relevante":"Sin lluvia >50 mm";
  document.getElementById("levelAlert").textContent=levelText(maxLevel);
  document.getElementById("combinedAlert").textContent=levelText(maxCombined);
- document.getElementById("rainDetail").textContent=shownRain+" puntos >50 mm en mapa"+(missingRainGeo?" · "+missingRainGeo+" sin georreferencia":"");
+ document.getElementById("rainDetail").textContent=shownRain+" puntos >50 mm en mapa"+(()=>{const M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],x=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Mexico_City"}));const f=new Date(x.getFullYear(),x.getMonth(),x.getDate()-(x.getHours()<8?1:0)),i=new Date(f-864e5);return ` · día cerrado ${i.getDate()}–${f.getDate()} ${M[f.getMonth()]} (08:00 a 08:00)`})()+(missingRainGeo?" · "+missingRainGeo+" sin georreferencia":"");
  document.getElementById("levelDetail").textContent=maxLevel>=0?levelCounts[maxLevel]+" estación(es) en "+LEVEL_LABELS[maxLevel].toLowerCase()+" · "+(Array.isArray(levels)?levels.length:0)+" estaciones reportadas":"Sin condición evaluable · "+(Array.isArray(levels)?levels.length:0)+" estaciones reportadas";
  document.getElementById("combinedDetail").textContent="Nivel + tendencia + lluvia >50 mm";
 
