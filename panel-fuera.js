@@ -30,7 +30,7 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  const bt=document.createElement('button');bt.id='btnCompleto';bt.textContent='⛶ Pantalla completa';bt.onclick=()=>{document.body.classList.toggle('mapa-completo');bt.textContent=document.body.classList.contains('mapa-completo')?'✕ Salir':'⛶ Pantalla completa';setTimeout(()=>window.dispatchEvent(new Event('resize')),150)};
  mapEl.style.position=mapEl.style.position||'relative';mapEl.appendChild(bt);
  const mover=()=>{for(const s of ['#leyendaCuencasModelo','#basesMapa','.iso-op'])document.querySelectorAll('#map '+s).forEach(e=>bar.appendChild(e));
-  for(const s of ['#leyendaIsoyetas','#leyendaIsotermas'])document.querySelectorAll('#map '+s).forEach(e=>ley.appendChild(e))};
+  /* 25-dic (Gilberto): la escala de isoyetas e isotermas se queda DENTRO del mapa (es minimizable) */};
  new MutationObserver(mover).observe(mapEl,{childList:true,subtree:true});mover();resumen();setInterval(resumen,10*60e3);
  // 4) «Volver al área» y «Copiar mapa» en una sola línea
  const fila=document.createElement('div');fila.id='botonesMapa';fila.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';
