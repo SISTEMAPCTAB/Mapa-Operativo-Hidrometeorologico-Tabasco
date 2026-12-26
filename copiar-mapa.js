@@ -54,12 +54,12 @@
   const base={useCORS:true,scale:2,logging:false,width:r.width,height:r.height,onclone:sinTraslado};
   // 1) Fondo: mapa base y capas de imagen (isoyetas, isotermas), sin SVG, marcadores ni etiquetas.
   const cm=await H(m,{...base,backgroundColor:'#dfe7ee',
-    ignoreElements:e=>cls(e).contains('leaflet-control-container')||cls(e).contains('map-overlay-legend')||esArriba(e)||esSvg(e)&&!!e.closest('.leaflet-pane')});
+    ignoreElements:e=>e.id==='btnCompleto'||cls(e).contains('leaflet-control-container')||cls(e).contains('map-overlay-legend')||esArriba(e)||esSvg(e)&&!!e.closest('.leaflet-pane')});
   // 2) Capas vectoriales activas (subcuencas, zonas SMN, círculos de oleaje, etc.).
   try{vectores(cm,r)}catch(e){console.warn('vectores',e)}
   // 3) Marcadores y etiquetas encima, con fondo transparente.
   try{const cs=await H(m,{...base,backgroundColor:null,onclone:d=>{sinTraslado(d);const mm=d.getElementById('map');if(mm)mm.style.background='transparent'},
-     ignoreElements:e=>cls(e).contains('leaflet-control-container')||cls(e).contains('map-overlay-legend')||cls(e).contains('leaflet-tile-pane')||
+     ignoreElements:e=>e.id==='btnCompleto'||cls(e).contains('leaflet-control-container')||cls(e).contains('map-overlay-legend')||cls(e).contains('leaflet-tile-pane')||
       cls(e).contains('leaflet-overlay-pane')||esSvg(e)||(cls(e).contains('leaflet-pane')&&!cls(e).contains('leaflet-map-pane')&&!esArriba(e))});
    const g=cm.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cs,0,0,cm.width,cm.height);g.restore()}catch(e){console.warn('marcadores',e)}
   const ancho=Math.max(Math.round(r.width),560);
