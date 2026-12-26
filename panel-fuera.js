@@ -81,7 +81,7 @@ async function resumen(){const [g,w,x,mt,lv,ol,rf]=await Promise.all([J('goes_co
  // racha máxima registrada en las últimas 2 h (WeatherLink y aeropuertos)
  let ra=null;for(const s of [...ws,...(mt?.stations||[])]){const age=s.observed_utc?(Date.now()-Date.parse(s.observed_utc))/1000:+s.age_seconds;const v=+s.wind_gust_mph||+s.wind_mph;
   const la=+(s.latitude??s.lat),lo=+(s.longitude??s.lon);   // 25-dic (Gilberto): sólo Tabasco y su costa
-  if(Number.isFinite(v)&&age<=7200&&lo>=-94.2&&lo<=-91&&la>=17.25&&la<=18.55&&(!ra||v>ra[1]))ra=[s.nombre,v]}
+  if(Number.isFinite(v)&&age<=7200&&lo>=-94.2&&lo<=-91&&la>=17.25&&la<=18.55&&(/Tab\./.test(geo(s.nombre))||/Villahermosa|Dos Bocas/i.test(s.nombre||''))&&(!ra||v>ra[1]))ra=[s.nombre,v]}
  out.push(['Racha máxima en Tabasco (2 h)',ra?(ra[1]*1.609).toFixed(0)+' km/h':'s/d',ra?ra[0]+geo(ra[0]):'']);
  const el=document.getElementById('resumenMapa');if(el)el.innerHTML=out.map(o=>'<div>'+esc(o[0])+'<b>'+esc(o[1])+'</b><small>'+esc(o[2])+'</small></div>').join('')}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,500));else setTimeout(init,500);
