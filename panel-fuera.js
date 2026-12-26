@@ -64,10 +64,14 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  const enganchar=()=>{const m=window.TONALA_MAP;if(!m)return setTimeout(enganchar,1000);m.on('zoomend moveend layeradd',()=>setTimeout(agrupar,50));setTimeout(agrupar,2000)};enganchar()}
 async function resumen(){const [g,w,x,mt,lv,ol,rf]=await Promise.all([J('goes_conagua/lluvia.json'),J('weatherlink/latest.json'),J('weatherlink/extra_latest.json'),J('viento/metar.json'),
   J('niveles/Ultimo_Corte/ultimo_resumen.json'),J('oleaje/latest.json'),J('oleaje/referencias.json')]);const out=[];
+ // 25-dic (Gilberto): siempre con referencia geográfica de la estación (catálogo de ubicaciones del Agente)
+ const UB=(await J('catalogos/ubicacion_estaciones_lluvia.json'))?.estaciones||{};
+ const kk=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\(goes\)|\(metar\)/g,'').replace(/[^a-z0-9]/g,'');
+ const geo=n=>{if(/aeropuerto/i.test(n))return '';const k=kk(n);const e=UB[k]||UB[k.replace(/pcivilchiapas$/,'')]||Object.values(UB).find(x=>kk(x.nombre)===k);return e&&e.texto?' · '+e.texto:''};
  // lluvia máxima de hoy desde las 08:00 (GOES y WeatherLink en tiempo real)
  let ll=null;for(const e of g?.estaciones||[])if(Number.isFinite(+e.lluvia_desde_08_mm)&&(!ll||+e.lluvia_desde_08_mm>ll[1]))ll=[e.estacion+' (GOES)',+e.lluvia_desde_08_mm];
  const ws=[...(w?.stations||[]),...(x?.stations||[])];for(const s of ws){const v=+(s.accumulations_mm||{}).d08;if(Number.isFinite(v)&&!(+s.age_seconds>7200)&&+s.longitude>=-94.6&&+s.longitude<=-91&&+s.latitude>=16.5&&(!ll||v>ll[1]))ll=[s.nombre,v]}   // sólo Tabasco y norte de Chiapas
- out.push(['Lluvia máxima hoy (desde 08:00)',ll?ll[1].toFixed(1)+' mm':'s/d',ll?ll[0]:'']);
+ out.push(['Lluvia máxima hoy (desde 08:00)',ll?ll[1].toFixed(1)+' mm':'s/d',ll?ll[0]+geo(ll[0]):'']);
  // río más cerca de su NAMO
  let rv=null;for(const r of (Array.isArray(lv)?lv:[]))if(Number.isFinite(+r.distancia_namo)&&!NO_PUB.test(r.estacion)&&(!rv||+r.distancia_namo>+rv.distancia_namo))rv=r;
  out.push(['Río más cerca de su NAMO',rv?(rv.distancia_namo>=0?'+':'')+(+rv.distancia_namo).toFixed(2)+' m':'s/d',rv?(RIO[rv.estacion]||rv.estacion)+' · '+(+rv.ultimo_nivel).toFixed(2)+' m':'']);
@@ -77,7 +81,7 @@ async function resumen(){const [g,w,x,mt,lv,ol,rf]=await Promise.all([J('goes_co
  // racha máxima registrada en las últimas 2 h (WeatherLink y aeropuertos)
  let ra=null;for(const s of [...ws,...(mt?.stations||[])]){const age=s.observed_utc?(Date.now()-Date.parse(s.observed_utc))/1000:+s.age_seconds;const v=+s.wind_gust_mph||+s.wind_mph;
   if(Number.isFinite(v)&&age<=7200&&(!ra||v>ra[1]))ra=[s.nombre,v]}
- out.push(['Racha máxima registrada (2 h)',ra?(ra[1]*1.609).toFixed(0)+' km/h':'s/d',ra?ra[0]:'']);
+ out.push(['Racha máxima registrada (2 h)',ra?(ra[1]*1.609).toFixed(0)+' km/h':'s/d',ra?ra[0]+geo(ra[0]):'']);
  const el=document.getElementById('resumenMapa');if(el)el.innerHTML=out.map(o=>'<div>'+esc(o[0])+'<b>'+esc(o[1])+'</b><small>'+esc(o[2])+'</small></div>').join('')}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,500));else setTimeout(init,500);
 })();
