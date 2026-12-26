@@ -18,14 +18,18 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  body.mapa-completo #map{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;z-index:9000}#btnCompleto{position:absolute;left:10px;top:84px;z-index:1000;width:34px;height:34px;background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:4px;padding:0;font:18px Arial;line-height:30px;cursor:pointer;color:#173a66}
  body.mapa-completo #btnCompleto{position:fixed}
  section.controls{display:block!important;padding:10px 12px!important}
- .ctl-capas{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-bottom:8px;border-bottom:1px solid #edf1f6}
- .ctl-t{font:600 .72rem Arial;color:#6b7c90;text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+ .ctl-capas{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding-bottom:8px;border-bottom:1px solid #edf1f6}
  .ctl-sel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0}
- section.controls label:has(input[type=checkbox]){display:inline-flex!important;align-items:center;gap:4px;padding:2px 9px!important;margin:0!important;min-height:0!important;height:auto!important;white-space:nowrap;border:1px solid #d3dce8;border-radius:999px;background:#fff;color:#4a5b70;font-weight:500;font-size:.78rem;line-height:1.4;cursor:pointer}
- section.controls label:has(input[type=checkbox]) input{position:absolute;opacity:0;width:1px;height:1px}
- section.controls label:has(input[type=checkbox])::before{content:'';width:7px;height:7px;border-radius:50%;background:#c3ccd8}
- section.controls label:has(input[type=checkbox]:checked){background:#e8f0fa;border-color:#9db6d6;color:#173a66;font-weight:600}
- section.controls label:has(input[type=checkbox]:checked)::before{background:#1f6fd1}
+ section.controls .ctl-capas label{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px!important;margin:0!important;min-height:0!important;height:auto!important;border:0;border-radius:8px;background:transparent;color:#9aa7b6;font:500 .68rem Arial;line-height:1.1;text-align:center;cursor:pointer;opacity:.75}
+ section.controls .ctl-capas label input{position:absolute;opacity:0;width:1px;height:1px}
+ section.controls .ctl-capas label::before{font-size:17px;line-height:20px;filter:grayscale(1);opacity:.55}
+ section.controls .ctl-capas label:has(#showLevels)::before{content:'▲';color:#2e7d32}
+ section.controls .ctl-capas label:has(#showRain)::before{content:'💧'}
+ section.controls .ctl-capas label:has(#showUpstream)::before{content:'⬆';color:#1f6fd1}
+ section.controls .ctl-capas label:has(#showOleaje)::before{content:'🌊'}
+ section.controls .ctl-capas label:has(#showViento)::before{content:'➤';color:#455a64}
+ section.controls .ctl-capas label:has(input:checked){background:#eef4fb;color:#173a66;font-weight:700;opacity:1}
+ section.controls .ctl-capas label:has(input:checked)::before{filter:none;opacity:1}
  .ctl-sel label{display:flex!important;flex-direction:column;align-items:stretch!important;gap:3px;min-height:0!important;margin:0!important;font:600 .72rem Arial;color:#6b7c90;text-transform:uppercase;letter-spacing:.04em}
  .ctl-sel select{width:100%;max-width:none;padding:4px 6px;border-radius:6px;border:1px solid #d3dce8;font:500 .82rem Arial;color:#173a66;background:#fff;text-transform:none}
  section.controls>button,section.controls #botonesMapa{flex-basis:100%}
@@ -45,7 +49,7 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  // 25-dic (Gilberto: «visualmente desordenado»): controles en tres renglones ordenados: Capas (píldoras) · Superficie y Pronóstico (dos columnas) · botones
  const ordenar=()=>{const c=document.querySelector('section.controls');if(!c)return;
   let cap=c.querySelector('.ctl-capas'),sel=c.querySelector('.ctl-sel');
-  if(!cap){cap=document.createElement('div');cap.className='ctl-capas';cap.innerHTML='<span class="ctl-t">Capas</span>';c.prepend(cap)}
+  if(!cap){cap=document.createElement('div');cap.className='ctl-capas';c.prepend(cap)}
   if(!sel){sel=document.createElement('div');sel.className='ctl-sel';cap.after(sel)}
   c.querySelectorAll(':scope > label').forEach(l=>{(l.querySelector('select')?sel:cap).appendChild(l)});
   const f=document.getElementById('botonesMapa');if(f&&f.parentNode===c)c.appendChild(f)};
