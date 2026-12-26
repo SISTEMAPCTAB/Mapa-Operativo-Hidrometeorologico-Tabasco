@@ -49,7 +49,7 @@ function pintar(){if(!map||!window.L)return;if(capa){map.removeLayer(capa);capa=
   const pop='<b>'+esc(n)+'</b><br>Oleaje (Hs) ahora: '+(p.actual?p.actual.Hs.toFixed(1)+' m':'s/d')+'<br>Máximo 72 h: <b>'+(mx?mx.Hs.toFixed(1)+' m</b> ('+esc(hora(mx.t))+')':'s/d</b>')+(lejos?'':(txt?'<br>'+esc(txt):''))+lej+
    (rf?'<br>Frente Frío No. 2: '+rf.Hs_max.toFixed(1)+' m':'')+vientoHTML(n,c)+'<br><small>NOAA WAVEWATCH III, celda de 0.5°: aviso regional, no resuelve la rompiente. Pronóstico descargado el '+esc(hora(D.generado_utc))+'.'+(V?.corrida_utc?' Viento: ECMWF IFS 0.25° corrida '+esc(hora(V.corrida_utc))+'; registrado: WeatherLink.':'')+'</small>';
   const et=lejos?mxT[1].toFixed(1)+' m '+dia(mxT[0])+' ⚠':(mx?mx.Hs.toFixed(1)+' m':'s/d');
-  g.push(L.circleMarker(c,{radius:8,color:lejos?col:'#fff',weight:lejos?3:2,dashArray:lejos?'3 3':null,fillColor:col,fillOpacity:lejos?.55:.95}).bindPopup(pop).bindTooltip(et,{permanent:true,direction:'right',offset:[8,0],className:'ola-et'}))}
+  g.push(L.circleMarker(c,{radius:8,color:lejos?col:'#fff',weight:lejos?3:2,dashArray:lejos?'3 3':null,fillColor:col,fillOpacity:lejos?.55:.95}).bindPopup(pop).bindTooltip(et,{permanent:nivel>=1||lejos,direction:'right',offset:[8,0],className:'ola-et'}))}   // 25-dic (Gilberto): etiqueta fija sólo si >= 75 % del FF2 u oleaje alto
  capa=L.layerGroup(g).addTo(map)}
 // 24-dic-2026 (Gilberto: "podría ir como un punto como el del oleaje"): punto de VIENTO REGISTRADO en la costa (SEMAR, Capitanía de Puerto
 // Dos Bocas, red WeatherLink). Flecha hacia donde sopla; color por la escala Beaufort (OMM): >= 62 km/h (fuerza 8, temporal) rojo,
@@ -57,6 +57,7 @@ function pintar(){if(!map||!window.L)return;if(capa){map.removeLayer(capa);capa=
 const MAR_V={'Tonalá':[18.245,-94.14],'Sánchez Magallanes':[18.33,-93.86],'Barra de Tupilco':[18.45,-93.44],'Chiltepec':[18.465,-93.1],'Frontera':[18.67,-92.66]};
 function pintarViento(){if(!map||!window.L)return;if(capaV){map.removeLayer(capaV);capaV=null}if(!activoV||!WLT.length)return;const g=[];
  for(const e of WLT){const c=[+e.latitude,+e.longitude],viejo=!Number.isFinite(+e.wind_mph)||+e.age_seconds>7200;
+  if(!viejo&&!(+e.wind_mph>0))continue;   // calma: no se dibuja
   const kmh=+e.wind_mph*1.609,raf=+e.wind_gust_mph*1.609,dir=+e.wind_dir_deg,hayDir=Number.isFinite(dir)&&e.wind_dir_deg!==null;
   const col=viejo?'#9e9e9e':kmh>=62?'#c00000':kmh>=39?'#ff9500':'#455a64';
   const fl=hayDir&&!viejo?'<svg width="22" height="22" viewBox="-11 -11 22 22" style="transform:rotate('+((dir+180)%360)+'deg)"><path d="M0,-9 L5,4 L0,1 L-5,4 Z" fill="#fff"/></svg>':'<span style="color:#fff;font:700 11px sans-serif">'+(viejo?'?':'·')+'</span>';
@@ -67,7 +68,7 @@ function pintarViento(){if(!map||!window.L)return;if(capaV){map.removeLayer(capa
   const pop='<b>Viento registrado · '+esc(e.nombre)+'</b><br>'+(viejo?'Sin lectura en las últimas 2 h'+(e.observed_utc?' (última: '+esc(hora(e.observed_utc))+')':''):'Ahora: <b>'+kmh.toFixed(0)+' km/h</b>'+(hayDir?' del '+esc(RUMBO(dir)):'')+(raf>kmh?', ráfaga '+raf.toFixed(0)+' km/h':'')+'<br><small>Lectura: '+esc(hora(e.observed_utc||e.last_updated_at))+'</small>')+
    (m?'<br>Pronóstico máximo 72 h ('+esc(vk)+'): <b>'+m[1].toFixed(0)+' km/h</b> del '+esc(RUMBO(m[2]))+(m[3]?', ráfaga '+m[3].toFixed(0)+' km/h':'')+' ('+esc(hora(m[0]))+') <small>ECMWF</small>':'')+
    '<br><small>Viento a la altura del anemómetro de la estación (red WeatherLink). Color: escala Beaufort de la OMM.</small>';
-  g.push(L.marker(c,{icon:ic,zIndexOffset:500}).bindPopup(pop).bindTooltip(et,{permanent:true,direction:'left',offset:[-12,0],className:'ola-et'}))}
+  g.push(L.marker(c,{icon:ic,zIndexOffset:500}).bindPopup(pop))}   // 25-dic (Gilberto): sólo la flecha; velocidad y dirección al tocar
  capaV=L.layerGroup(g).addTo(map)}
 function controles(){const ctl=document.querySelector('.controls');if(!ctl||document.getElementById('showOleaje'))return!!document.getElementById('showOleaje');
  const lb=document.createElement('label');lb.innerHTML='<input type="checkbox" id="showOleaje" checked> Oleaje';
