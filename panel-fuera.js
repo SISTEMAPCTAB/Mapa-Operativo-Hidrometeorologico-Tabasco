@@ -31,7 +31,7 @@ function init(){const mapEl=document.getElementById('map');if(!mapEl||document.g
  const ctl=document.querySelector('section.controls');if(ctl)ctl.parentNode.insertBefore(res,ctl);else mapEl.parentNode.insertBefore(res,mapEl);   // 25-dic (Gilberto): el resumen va ARRIBA de los controlesmapEl.parentNode.insertBefore(bar,mapEl);mapEl.parentNode.insertBefore(ley,mapEl.nextSibling);
  const bt=document.createElement('button');bt.id='btnCompleto';bt.textContent='⛶ Pantalla completa';bt.onclick=()=>{document.body.classList.toggle('mapa-completo');bt.textContent=document.body.classList.contains('mapa-completo')?'✕ Salir':'⛶ Pantalla completa';setTimeout(()=>window.dispatchEvent(new Event('resize')),150)};
  mapEl.style.position=mapEl.style.position||'relative';mapEl.appendChild(bt);
- const mover=()=>{for(const s of ['#leyendaCuencasModelo','#basesMapa','.iso-op'])document.querySelectorAll('#map '+s).forEach(e=>bar.appendChild(e));
+ const mover=()=>{for(const s of ['#basesMapa'])document.querySelectorAll('#map '+s).forEach(e=>bar.appendChild(e));
   /* 25-dic (Gilberto): la escala de isoyetas e isotermas se queda DENTRO del mapa (es minimizable) */};
  new MutationObserver(mover).observe(mapEl,{childList:true,subtree:true});mover();resumen();setInterval(resumen,10*60e3);
  // 4) «Volver al área» y «Copiar mapa» en una sola línea
