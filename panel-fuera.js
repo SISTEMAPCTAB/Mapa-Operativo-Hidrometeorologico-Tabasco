@@ -74,7 +74,7 @@ async function resumen(){const [g,w,x,mt,lv,ol,rf]=await Promise.all([J('goes_co
  out.push(['Lluvia máxima hoy (desde 08:00)',ll?ll[1].toFixed(1)+' mm':'s/d',ll?ll[0]+geo(ll[0]):'']);
  // río más cerca de su NAMO
  let rv=null;for(const r of (Array.isArray(lv)?lv:[]))if(r.distancia_namo!=null&&r.distancia_namo!==''&&Number.isFinite(+r.distancia_namo)&&!NO_PUB.test(r.estacion)&&(!rv||+r.distancia_namo>+rv.distancia_namo))rv=r;
- out.push(['Río más cerca de su NAMO',rv?(rv.distancia_namo>=0?'+':'')+(+rv.distancia_namo).toFixed(2)+' m':'s/d',rv?(RIO[rv.estacion]||rv.estacion)+' · '+(+rv.ultimo_nivel).toFixed(2)+' m':'']);
+ out.push(['Río más cerca de su NAMO',rv?(rv.distancia_namo>=0?'+':'')+(+rv.distancia_namo).toFixed(2)+' m':'s/d',rv?(RIO[rv.estacion]||rv.estacion)+' · '+(+rv.ultimo_nivel).toFixed(2)+' m'+(rv.namo_referencia?' · contra NAME CONAGUA (sin NAMO, río entre muros)':''):'']);
  // oleaje máximo 72 h
  let om=null;const R=rf?Object.values(rf)[0]||{}:{};for(const [n,p] of Object.entries(ol?.tramos||{}))if(p.max72&&(!om||p.max72.Hs>om[1]))om=[n,p.max72.Hs,R[n]?.Hs_max];
  out.push(['Oleaje máximo 72 h',om?om[1].toFixed(1)+' m':'s/d',om?om[0]+(om[2]?' · '+Math.round(100*om[1]/om[2])+' % del FF2':''):'']);
