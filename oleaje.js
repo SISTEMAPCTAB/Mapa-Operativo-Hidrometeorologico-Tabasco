@@ -69,7 +69,7 @@ function pintarViento(){if(!map||!window.L)return;if(capaV){map.removeLayer(capa
    (m?'<br>Pronóstico máximo 72 h ('+esc(vk)+'): <b>'+m[1].toFixed(0)+' km/h</b> del '+esc(RUMBO(m[2]))+(m[3]?', ráfaga '+m[3].toFixed(0)+' km/h':'')+' ('+esc(hora(m[0]))+') <small>ECMWF</small>':'')+
    '<br><small>Viento a la altura del anemómetro de la estación (red WeatherLink). Color: escala Beaufort de la OMM.</small>';
   g.push(L.marker(c,{icon:ic,zIndexOffset:500}).bindPopup(pop))}   // 25-dic (Gilberto): sólo la flecha; velocidad y dirección al tocar
- capaV=L.layerGroup(g).addTo(map)}
+ capaV=L.layerGroup(g).addTo(map);window.__capaViento=capaV}
 function controles(){const ctl=document.querySelector('.controls');if(!ctl||document.getElementById('showOleaje'))return!!document.getElementById('showOleaje');
  const lb=document.createElement('label');lb.innerHTML='<input type="checkbox" id="showOleaje" checked> Oleaje';
  const ref=document.getElementById('showUpstream')?.closest('label');ref?ref.after(lb):ctl.prepend(lb);

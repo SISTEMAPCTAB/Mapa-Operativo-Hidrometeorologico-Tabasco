@@ -17,7 +17,9 @@
   // marcadores visibles y, con los niveles apagados, quedaba sólo Guatemala. Siempre la misma vista = imágenes comparables día con día.
   if(M0&&window.L){vista=[M0.getCenter(),M0.getZoom()];M0.fitBounds([[17.05,-94.25],[18.70,-90.95]],{padding:[8,8],animate:false});
    await new Promise(ok=>setTimeout(ok,2200))}
-  try{return await imagenVista()}finally{if(vista)M0.setView(vista[0],vista[1],{animate:false})}
+  // 27-dic-2026 (Gilberto): la imagen de Telegram va sin los cuadros de viento.
+  const cv=window.__capaViento,quita=M0&&cv&&M0.hasLayer(cv);if(quita)M0.removeLayer(cv);
+  try{return await imagenVista()}finally{if(quita)cv.addTo(M0);if(vista)M0.setView(vista[0],vista[1],{animate:false})}
  }
  // 21-dic-2026 (Gilberto): "que el copiar mapa respete las capas activas". html2canvas no dibuja el SVG de Leaflet, así que las subcuencas y las
  // zonas del pronóstico SMN no salían. Ahora: 1) fondo (mapa base, isoyetas/isotermas) con html2canvas; 2) TODAS las capas vectoriales activas
