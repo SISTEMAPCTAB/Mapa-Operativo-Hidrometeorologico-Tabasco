@@ -90,7 +90,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 // 27-dic-2026 (Gilberto): en celular la ventanita de una estación cerca del borde se cortaba (el mapa no puede desplazarse más allá de la zona operativa).
 // Se recorre sólo el recuadro (la punta sigue señalando la estación) para que quede completo dentro del mapa.
 (function(){function fija(){const m=window.TONALA_MAP;if(!m)return setTimeout(fija,500);
+ // 27-dic (2): el límite de desplazamiento impedía el ajuste automático; se suelta mientras la ventana está abierta y se recupera al cerrarla.
+ let lim=null;m.on('popupopen',e=>{try{if(m.options.maxBounds){lim=m.options.maxBounds;m.setMaxBounds(null)}e.popup._adjustPan&&e.popup._adjustPan()}catch(_){}});
+ m.on('popupclose',()=>{if(lim){const l=lim;lim=null;setTimeout(()=>{if(!lim)m.setMaxBounds(l)},50)}});
  m.on('popupopen',e=>setTimeout(()=>{const c=e.popup.getElement();if(!c)return;const w=c.querySelector('.leaflet-popup-content-wrapper'),x=c.querySelector('.leaflet-popup-close-button');
   [w,x].forEach(n=>n&&(n.style.transform=''));const mr=m.getContainer().getBoundingClientRect(),r=w.getBoundingClientRect();let dx=0;
   if(r.left<mr.left+6)dx=mr.left+6-r.left;else if(r.right>mr.right-6)dx=mr.right-6-r.right;
-  if(dx)[w,x].forEach(n=>n&&(n.style.transform='translateX('+Math.round(dx)+'px)'))},60))}fija()})();
+  if(dx)[w,x].forEach(n=>n&&(n.style.transform='translateX('+Math.round(dx)+'px)'))},400))}fija()})();
