@@ -73,7 +73,7 @@ async function resumen(){const [g,w,x,mt,lv,ol,rf]=await Promise.all([J('goes_co
  const ws=[...(w?.stations||[]),...(x?.stations||[])];for(const s of ws){const v=+(s.accumulations_mm||{}).d08;if(Number.isFinite(v)&&!(+s.age_seconds>7200)&&+s.longitude>=-94.6&&+s.longitude<=-91&&+s.latitude>=16.5&&(!ll||v>ll[1]))ll=[s.nombre,v]}   // sólo Tabasco y norte de Chiapas
  out.push(['Lluvia máxima hoy (desde 08:00)',ll?ll[1].toFixed(1)+' mm':'s/d',ll?ll[0]+geo(ll[0]):'']);
  // río más cerca de su NAMO
- let rv=null;for(const r of (Array.isArray(lv)?lv:[]))if(Number.isFinite(+r.distancia_namo)&&!NO_PUB.test(r.estacion)&&(!rv||+r.distancia_namo>+rv.distancia_namo))rv=r;
+ let rv=null;for(const r of (Array.isArray(lv)?lv:[]))if(r.distancia_namo!=null&&r.distancia_namo!==''&&Number.isFinite(+r.distancia_namo)&&!NO_PUB.test(r.estacion)&&(!rv||+r.distancia_namo>+rv.distancia_namo))rv=r;
  out.push(['Río más cerca de su NAMO',rv?(rv.distancia_namo>=0?'+':'')+(+rv.distancia_namo).toFixed(2)+' m':'s/d',rv?(RIO[rv.estacion]||rv.estacion)+' · '+(+rv.ultimo_nivel).toFixed(2)+' m':'']);
  // oleaje máximo 72 h
  let om=null;const R=rf?Object.values(rf)[0]||{}:{};for(const [n,p] of Object.entries(ol?.tramos||{}))if(p.max72&&(!om||p.max72.Hs>om[1]))om=[n,p.max72.Hs,R[n]?.Hs_max];
@@ -86,3 +86,11 @@ async function resumen(){const [g,w,x,mt,lv,ol,rf]=await Promise.all([J('goes_co
  const el=document.getElementById('resumenMapa');if(el)el.innerHTML=out.map(o=>'<div>'+esc(o[0])+'<b>'+esc(o[1])+'</b><small>'+esc(o[2])+'</small></div>').join('')}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,500));else setTimeout(init,500);
 })();
+
+// 27-dic-2026 (Gilberto): en celular la ventanita de una estación cerca del borde se cortaba (el mapa no puede desplazarse más allá de la zona operativa).
+// Se recorre sólo el recuadro (la punta sigue señalando la estación) para que quede completo dentro del mapa.
+(function(){function fija(){const m=window.TONALA_MAP;if(!m)return setTimeout(fija,500);
+ m.on('popupopen',e=>setTimeout(()=>{const c=e.popup.getElement();if(!c)return;const w=c.querySelector('.leaflet-popup-content-wrapper'),x=c.querySelector('.leaflet-popup-close-button');
+  [w,x].forEach(n=>n&&(n.style.transform=''));const mr=m.getContainer().getBoundingClientRect(),r=w.getBoundingClientRect();let dx=0;
+  if(r.left<mr.left+6)dx=mr.left+6-r.left;else if(r.right>mr.right-6)dx=mr.right-6-r.right;
+  if(dx)[w,x].forEach(n=>n&&(n.style.transform='translateX('+Math.round(dx)+'px)'))},60))}fija()})();
