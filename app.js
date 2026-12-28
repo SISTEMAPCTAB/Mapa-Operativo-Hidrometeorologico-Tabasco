@@ -369,6 +369,15 @@ const SISTEMAS_RX=[[/frente\s+fr[ií]o\s+(?:n[úu]m(?:ero)?\.?|no\.?|n\.?\s*[º�
 function pintarSistemasSMN(p){const el=document.getElementById('sistemasSMN');if(!el)return;const s=p?.smn96,t=String(s?.resumen||'').replace(/\s+/g,' ').trim();if(!t){el.hidden=true;return}
  const L=[];for(const [rx,f] of SISTEMAS_RX)for(const m of t.matchAll(rx)){const x=f(m);if(!L.includes(x))L.push(x)}
  el.innerHTML='<b>Sistemas que pueden provocar lluvia:</b> '+esc(L.join(' · ')||'ver texto del SMN')+' <small title="'+esc(t)+'">(SMN, aviso '+esc(s.aviso||'s/d')+', '+esc(String(s.fecha||'').replace(/ del \d{4}\.?$/,''))+' '+esc(s.emision||'')+')</small>';el.hidden=false}
+// 27-dic-2026: línea «Cómo se genera este mapa» con el número de estaciones de cada fuente del corte vigente.
+function pintarFuentesMapa(){const el=document.getElementById("fuentesMapa"),F=window.FUENTES_MAPA;if(!el||!F)return;
+ const n=(v,s,p)=>v+" "+(v===1?s:p),ex=window.EXCLUIR_LLUVIA||[],ll=F.conLl.filter(k=>!ex.some(x=>k===x||k.startsWith(x+" "))).length;   // sin las que no transmiten (isoyetas.js)
+ el.innerHTML="<b>Cómo se genera:</b> con las lecturas de CONAGUA en estaciones convencionales ("+F.conNv+" de nivel y "+ll+" de lluvia: reporte horario, boletines y SIH)"+
+  (F.goes!=null?", "+n(F.goes,"estación GOES","estaciones GOES")+" de CONAGUA (por satélite, cada 10 min)":"")+", "+n(F.wl,"estación WeatherLink","estaciones WeatherLink")+" vigentes y "+n(F.ins,"estación","estaciones")+" de INSIVUMEH (Guatemala). "+
+  "Páginas oficiales: SMN (pronóstico de lluvia por cuencas), SIH-CONAGUA, INSIVUMEH y SEMAR (viento en la costa). "+
+  "Modelos: Modelo Hidrológico AMH-TAB (niveles a 24–72 h, con lluvia de WeatherNext y del SMN), NOAA WAVEWATCH III (oleaje) y ECMWF IFS (viento). "+
+  "Las isoyetas se interpolan con las estaciones; no hay estimación por satélite.";el.hidden=false}
+window.addEventListener("load",()=>setTimeout(pintarFuentesMapa,1500));
 async function load(){
  document.getElementById("statusText").textContent="Actualizando…";
 const goesP=fetchJSON(C.urls.goesLevels).catch(()=>null),goesLluP=fetchJSON(C.urls.goesRain).catch(()=>null);
@@ -486,6 +495,17 @@ const diaCerrado=(()=>{const L=rains.filter(r=>r.source!=='INSIVUMEH').map(finDi
 const rainsDia=rains.filter(r=>r.source==='INSIVUMEH'||!diaCerrado||finDia(r)===diaCerrado);
 rains.length=0;rains.push(...rainsDia);
 const displayedRains=rains;
+ // 27-dic-2026 (Gilberto: «falta decir con más claridad cómo se genera: cuántas estaciones convencionales, GOES, WeatherLink, páginas web y modelos»).
+ // Sólo cuenta lo que este corte del mapa recibió; no cambia capas, alertas ni tarjetas. Si algo falla, la línea se queda oculta.
+ try{const nn=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s*\([^)]*\)/g,"").trim();
+  const conLl=new Set(rains.filter(r=>/CONAGUA|SIH/.test(r.source)).map(r=>nn(r.name)).filter(Boolean));
+  const conNv=new Set((Array.isArray(levels)?levels:[]).filter(r=>r&&r.estacion&&finite(r.ultimo_nivel)).map(r=>nn(r.estacion)));
+  const wl=new Set([...(weather?.stations||[]),...(extra?.stations||[])].filter(r=>!r.en_prueba&&!(Number(r.age_seconds)>7200)&&!(window.wlCongelada&&window.wlCongelada(r))).map(r=>nn(r.nombre)));
+  const ins=new Set([...(insRain?.estaciones||[]),...(insLevels?.estaciones||[])].map(r=>nn(r.estacion)).filter(Boolean));
+  window.FUENTES_MAPA={conLl:[...conLl],conNv:conNv.size,wl:wl.size,ins:ins.size,goes:null};
+  goesLluP.then(g=>{const t=new Set();for(const r of g?.estaciones||[])if(Date.now()-Date.parse(r.hasta_utc||"")<=3*3600e3)t.add(nn(r.estacion));
+   for(const r of window.GOES_NIVELES?.estaciones||[])if(r&&r.estacion)t.add(nn(r.estacion));window.FUENTES_MAPA.goes=t.size;pintarFuentesMapa()}).catch(()=>pintarFuentesMapa());
+ }catch(e){console.warn("fuentes del mapa",e)}
  // 7-dic-2026: las isoyetas de 24 h usan la MISMA ventana para todas las fuentes: el día 08-08 cerrado (como CONAGUA, SIH y el modelo, V111bw).
  try{window.LLUVIA_24H_MAPA=rains.map(r=>({nombre:r.name,fuente:r.source,mm:r.mm,p:rainCoord(r)})).filter(r=>r.p);window.dispatchEvent(new Event("lluvia-24h"))}catch(e){console.warn("isoyetas",e)}
 

@@ -13,6 +13,7 @@ const ETIQ=CLASES.map(([u],i)=>CLASES[i+1]?u+'–'+CLASES[i+1][0]:'>'+u);
 const EXCLUIR=['mezcalapa','paredon','reforma','dos patrias','tapilula','comalcalco','dos montes','tres brazos','tepetitan','tenosique','blasillo','tulipan','playa de catazaja','paraiso','acala','igeofisica-m2','yaxha',
  // 25-dic-2026 (Gilberto): reporte horario con 0 en todas las lecturas del 25-nov al 25-dic (FF14 incluido) = no transmiten
  'el mango','el refugio','francisco i. madero','la lagartera','la pigua','los agaves','luis gil','nuevo xochimilco','oxiacaque','pantelho','san cipriano','san julian','sunuapa','tasajero','tecoluta','viejo mezcalapa','via corta','zacajitic'];
+window.EXCLUIR_LLUVIA=EXCLUIR;   // 27-dic-2026: la línea «Cómo se genera» del mapa no cuenta las que no transmiten
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s*\([^)]*\)/g,'').trim();
 const km=(a,b,c,d)=>{const kx=111.32*Math.cos((a+c)/2*Math.PI/180);return Math.hypot((b-d)*kx,(a-c)*110.57)};
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
