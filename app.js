@@ -521,9 +521,11 @@ const displayedRains=rains;
    if(isChiapasOrGuatemala(rr))marker.addTo(upstreamLayer);else marker.addTo(rainLayer);shownRain++;
    alerts.push({type:"Lluvia",win:"rt",mm:+rr.mm,name:rr.name,status:k.label,detail:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · ${rr.period}`,priority:3+k.level})}}
  {const tmx=Math.max(...rainsHoy.filter(r=>!r.vieja).map(r=>Date.parse(r.time)).filter(Number.isFinite));window.__corteHoyDR=Number.isFinite(tmx)?tmx:null;}
+ // 27-dic-2026 (Gilberto: «ahí debería ser la lluvia del día vigente»): la tarjeta «Lluvia» cuenta las estaciones del día en curso (desde las 08:00).
+ let hoyMax=null,hoyN=0;
  {const vis=new Set();for(const rr of rainsHoy.sort((a,b)=>b.mm-a.mm)){const k=rainClass(rr.mm);if(k.level<1)continue;
    const id=[...String(rr.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(/\s+/)].filter(w=>w.length>1).sort().join(" ");
-   if(vis.has(id))continue;vis.add(id);
+   if(vis.has(id))continue;vis.add(id);hoyN++;if(!hoyMax||k.level>hoyMax.level)hoyMax=k;
    alerts.push({type:"Lluvia",win:rr.vieja?"hoyc":"hoy",mm:+rr.mm,name:rr.name,status:k.label,detail:rr.vieja?`≥ ${fmt(rr.mm,1)} mm (mínimo) · CONAGUA · 08:00 a ${fhV(new Date(rr.time)).slice(-5)}; se completa con el reporte de las 6:00`:`${fmt(rr.mm,1)} mm · ${fuenteCorta(rr.source)} · 08:00 a ${fhV(new Date(rr.time)).slice(-5)}`,priority:3+k.level})}}
  for(const r of Array.isArray(levels)?levels:[]){
    const p=coord(r.estacion);if(!p)continue;
@@ -568,10 +570,10 @@ const displayedRains=rains;
  alerts.push(...insLevelRows(insLevels));
 
  const levelText=x=>x<0?"Sin dato":LEVEL_LABELS[x];
- document.getElementById("rainAlert").textContent=maxRain?"Precipitación relevante":"Sin lluvia >50 mm";
+ document.getElementById("rainAlert").textContent=hoyMax?"Precipitación relevante":"Sin lluvia >50 mm";
  document.getElementById("levelAlert").textContent=levelText(maxLevel);
  document.getElementById("combinedAlert").textContent=levelText(maxCombined);
- document.getElementById("rainDetail").textContent=shownRain+" puntos >50 mm en mapa"+(()=>{const M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],x=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Mexico_City"}));const f=new Date(x.getFullYear(),x.getMonth(),x.getDate()-(x.getHours()<8?1:0)),i=new Date(f-864e5);return ` · día cerrado ${i.getDate()}–${f.getDate()} ${M[f.getMonth()]} (08:00 a 08:00)`})()+(missingRainGeo?" · "+missingRainGeo+" sin georreferencia":"");
+ document.getElementById("rainDetail").textContent=(()=>{const M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],[y,m,d]=cycle08().split("-").map(Number),c=window.__corteHoyDR?" (corte "+fhV(new Date(window.__corteHoyDR)).slice(-5)+")":"";return hoyN+" estación(es) >50 mm · día en curso desde las 08:00 del "+d+" "+M[m-1]+c+" · día cerrado anterior: "+shownRain+" punto(s) en mapa"})()+(missingRainGeo?" · "+missingRainGeo+" sin georreferencia":"");
  document.getElementById("levelDetail").textContent=maxLevel>=0?levelCounts[maxLevel]+" estación(es) en "+LEVEL_LABELS[maxLevel].toLowerCase()+" · "+(Array.isArray(levels)?levels.length:0)+" estaciones reportadas":"Sin condición evaluable · "+(Array.isArray(levels)?levels.length:0)+" estaciones reportadas";
  document.getElementById("combinedDetail").textContent="Nivel + tendencia + lluvia >50 mm";
 
