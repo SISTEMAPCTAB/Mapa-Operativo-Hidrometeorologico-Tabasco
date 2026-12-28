@@ -99,7 +99,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(dx)[w,x].forEach(n=>n&&(n.style.transform='translateX('+Math.round(dx)+'px)'))},400))}fija()})();
 
 // 27-dic-2026 (Gilberto): junto a «Pronóstico SMN» se indica de qué emisión es (el SMN lo publica una vez al día, hacia las 10:00).
-(async function(){const d=await J('fuentes_publicas/latest.json');const s=d&&d.smn96;if(!s||!s.fecha)return;
+(async function(){const B=(window.MAP_CONFIG?.sourceBase||'/Agente-Hidrometeorologico-Cloud')+'/data/';   // 27-dic: J y B viven en el bloque de arriba; aquí no existían
+ const d=await fetch(B+'fuentes_publicas/latest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);const s=d&&d.smn96;if(!s||!s.fecha)return;
  const m=String(s.fecha).match(/(\d+)\s+de\s+(\w+)/i),MES={enero:'ene',febrero:'feb',marzo:'mar',abril:'abr',mayo:'may',junio:'jun',julio:'jul',agosto:'ago',septiembre:'sep',octubre:'oct',noviembre:'nov',diciembre:'dic'};
  if(!m)return;const txt='Pronóstico SMN · emitido '+m[1]+' '+(MES[m[2].toLowerCase()]||m[2])+' '+String(s.emision||'').replace(/h$/,'').trim();
  const sel=document.getElementById('forecastWindow'),lb=sel&&sel.closest('label');if(!lb)return;
