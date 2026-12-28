@@ -36,6 +36,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
   </header>
 
   <main>
+    <style>.fuentes-mapa .fm-corto{display:none}@media(max-width:760px){.fuentes-mapa .fm-corto{display:inline;cursor:pointer}.fuentes-mapa .fm-largo{display:none}.fuentes-mapa.fm-abierto .fm-corto{display:none}.fuentes-mapa.fm-abierto .fm-largo{display:inline}}</style>
     <p id="fuentesMapa" class="fuentes-mapa" style="margin:0 0 10px;font-size:.88em;line-height:1.4;color:#4b5563" hidden></p>
     <section class="summary" aria-label="Datos hidrometeorológicos">
       <div class="card"><span>Lluvia</span><b id="rainAlert">—</b><small id="rainDetail">Sin evaluar</small></div>
@@ -110,7 +111,7 @@ window.fetch=function(i,o){try{const u=typeof i==='string'?i:(i&&i.url)||'';if(R
     const status=document.getElementById('statusText');
     function loadApp(){
       const s=document.createElement('script');
-      s.src='app.js?v=20261227fuentes';
+      s.src='app.js?v=20261227fuentes2';
       s.onerror=()=>{status.textContent='No fue posible cargar la aplicación del mapa.'};
       document.body.appendChild(s);
     }

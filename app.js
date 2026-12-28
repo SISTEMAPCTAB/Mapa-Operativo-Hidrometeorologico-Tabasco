@@ -372,11 +372,15 @@ function pintarSistemasSMN(p){const el=document.getElementById('sistemasSMN');if
 // 27-dic-2026: línea «Cómo se genera este mapa» con el número de estaciones de cada fuente del corte vigente.
 function pintarFuentesMapa(){const el=document.getElementById("fuentesMapa"),F=window.FUENTES_MAPA;if(!el||!F)return;
  const n=(v,s,p)=>v+" "+(v===1?s:p),ex=window.EXCLUIR_LLUVIA||[],ll=F.conLl.filter(k=>!ex.some(x=>k===x||k.startsWith(x+" "))).length;   // sin las que no transmiten (isoyetas.js)
- el.innerHTML="<b>Cómo se genera:</b> con las lecturas de CONAGUA en estaciones convencionales ("+F.conNv+" de nivel y "+ll+" de lluvia: reporte horario, boletines y SIH)"+
+ const largo="<b>Cómo se genera:</b> con las lecturas de CONAGUA en estaciones convencionales ("+F.conNv+" de nivel y "+ll+" de lluvia: reporte horario, boletines y SIH)"+
   (F.goes!=null?", "+n(F.goes,"estación GOES","estaciones GOES")+" de CONAGUA (por satélite, cada 10 min)":"")+", "+n(F.wl,"estación WeatherLink","estaciones WeatherLink")+" vigentes y "+n(F.ins,"estación","estaciones")+" de INSIVUMEH (Guatemala). "+
   "Páginas oficiales: SMN (pronóstico de lluvia por cuencas), SIH-CONAGUA, INSIVUMEH y SEMAR (viento en la costa). "+
   "Modelos: Modelo Hidrológico AMH-TAB (niveles a 24–72 h, con lluvia de WeatherNext y del SMN), NOAA WAVEWATCH III (oleaje) y ECMWF IFS (viento). "+
-  "Las isoyetas se interpolan con las estaciones; no hay estimación por satélite.";el.hidden=false}
+  "Las isoyetas se interpolan con las estaciones; no hay estimación por satélite.";
+ // 27-dic-2026 (Gilberto): en el celular, versión corta con los números; «Más» abre el texto completo (como el aviso del portal).
+ const corto="<b>Cómo se genera:</b> CONAGUA "+F.conNv+" de nivel y "+ll+" de lluvia"+(F.goes!=null?" · "+F.goes+" GOES":"")+" · "+F.wl+" WeatherLink · "+F.ins+" INSIVUMEH · SMN y 3 modelos. <u>Más</u>";
+ el.innerHTML='<span class="fm-corto">'+corto+'</span><span class="fm-largo">'+largo+'</span>';
+ if(!el.dataset.toque){el.dataset.toque="1";el.addEventListener("click",()=>el.classList.toggle("fm-abierto"))}el.hidden=false}
 window.addEventListener("load",()=>setTimeout(pintarFuentesMapa,1500));
 async function load(){
  document.getElementById("statusText").textContent="Actualizando…";
